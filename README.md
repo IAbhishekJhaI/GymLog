@@ -75,5 +75,44 @@ No sign-ups. No paywalls. No telemetry. No internet dependency. Your entire trai
 
 ---
 
+## Technical Details
+
+### Stack
+- **UI & Build:** React 19, TypeScript 5.8, Vite 6, Tailwind CSS 3, Lucide icons
+- **3D Rendering:** Three.js (`GLTFLoader` + `MeshoptDecoder`), real-time WebGL PBR materials, raycast muscle picking, and damped spherical camera orbit/focus presets
+- **Mobile Runtime:** Capacitor 7 Android wrapper (`applicationId: com.personal.musclelog`, dark `#09090B` WebView background)
+- **Persistence:** Offline-first IndexedDB (`musclelog_db`) with synchronous `localStorage` (`musclelog_state_v1`) mirror — zero network requests at runtime
+
+### 3D Asset & Exercise Engine
+- **Model (`public/muscle-body.glb`, ~512 KB):** Meshopt-compressed GLB with 29 individually addressable anatomical sub-meshes dynamically tinted by training recency (`0–1d`, `2–3d`, `4–6d`, `7d+`).
+- **Auto-Matcher (`src/data/exerciseMatcher.ts`):** Client-side alias and keyword matcher mapping exercises strictly to primary and meaningful secondary muscles (mild stabilizers excluded).
+
+### Project Layout
+- `src/components/` — 3D stage (`MuscleMap3D.tsx`), Quick Log, exercise/set modals, muscle detail sheet, and History/Exercises tabs
+- `src/data/` — 29-muscle taxonomy, recency palette, and offline exercise matcher
+- `src/utils/` — IndexedDB + `localStorage` persistence and date/recency helpers
+- `public/` — `muscle-body.glb`, PWA manifest, and Carbon Volt app icon
+- `scripts/build-apk.ps1` — One-command build, Capacitor sync, Gradle compile, and optional ADB install
+
+### Local Development & Android Build
+
+```powershell
+# Start local dev server
+npm run dev
+
+# Type-check and build production web bundle
+npm run build
+
+# Build web bundle, sync Capacitor Android, and compile debug APK
+npm run apk
+
+# Build and install update over USB via ADB (preserves saved workout data)
+npm run apk:install
+```
+
+Compiled APK output: `android\app\build\outputs\apk\debug\app-debug.apk`
+
+---
+
 ## Attribution
-The 3D anatomical physique is adapted from **Charleeh/ecorche** (Z-Anatomy & BodyParts3D) under **CC BY-SA 4.0**. See [ATTRIBUTION.md](./ATTRIBUTION.md) for full details.
+The 3D anatomical physique (`public/muscle-body.glb`) is adapted from **Charleeh/ecorche** (Z-Anatomy & BodyParts3D) under **CC BY-SA 4.0**. See [ATTRIBUTION.md](./ATTRIBUTION.md) for full details.
