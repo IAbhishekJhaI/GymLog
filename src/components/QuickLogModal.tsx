@@ -347,8 +347,8 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                 </div>
 
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                    Secondary Muscles (optional)
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Secondary Muscles (strong stimulus only)
                   </p>
                   <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
                     {MUSCLES.filter((m) => m.id !== effectivePrimary).map((m) => {

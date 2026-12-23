@@ -14,79 +14,84 @@ export interface ExerciseMatchResult {
   confidence: 'exact' | 'keyword';
 }
 
+/**
+ * Built-in exercise library mapped strictly to muscles receiving meaningful
+ * training stimulus (mild stabilizers are intentionally excluded so the 3D
+ * muscle map only lights up muscles you genuinely trained).
+ */
 export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
   // ======================== CHEST ========================
   {
     name: 'Incline Dumbbell Press',
     aliases: ['incline db press', 'incline dumbbell bench', 'incline db bench', 'incline press'],
     primaryMuscle: 'upper_chest',
-    secondaryMuscles: ['front_delts', 'mid_lower_chest', 'triceps_lateral_head'],
+    secondaryMuscles: ['front_delts', 'mid_lower_chest'],
   },
   {
     name: 'Incline Barbell Bench Press',
     aliases: ['incline bench press', 'incline bench', 'incline bb press', 'incline barbell press'],
     primaryMuscle: 'upper_chest',
-    secondaryMuscles: ['front_delts', 'mid_lower_chest', 'triceps_lateral_head'],
+    secondaryMuscles: ['front_delts', 'triceps_lateral_head'],
   },
   {
     name: 'Incline Smith Machine Press',
     aliases: ['incline smith press', 'smith incline bench', 'smith incline press'],
     primaryMuscle: 'upper_chest',
-    secondaryMuscles: ['front_delts', 'triceps_lateral_head'],
+    secondaryMuscles: ['front_delts'],
   },
   {
     name: 'Low-to-High Cable Fly',
     aliases: ['low to high cable fly', 'incline cable fly', 'upper chest cable fly', 'incline fly', 'incline dumbbell fly'],
     primaryMuscle: 'upper_chest',
-    secondaryMuscles: ['front_delts'],
+    secondaryMuscles: [],
   },
   {
     name: 'Flat Barbell Bench Press',
     aliases: ['bench press', 'barbell bench', 'flat bench', 'bb bench', 'bench'],
     primaryMuscle: 'mid_lower_chest',
-    secondaryMuscles: ['upper_chest', 'front_delts', 'triceps_lateral_head', 'triceps_medial_head'],
+    secondaryMuscles: ['front_delts', 'triceps_lateral_head'],
   },
   {
     name: 'Flat Dumbbell Bench Press',
     aliases: ['dumbbell bench press', 'db bench press', 'db bench', 'flat db press', 'dumbbell chest press'],
     primaryMuscle: 'mid_lower_chest',
-    secondaryMuscles: ['upper_chest', 'front_delts', 'triceps_lateral_head'],
+    secondaryMuscles: ['front_delts', 'triceps_lateral_head'],
   },
   {
     name: 'Machine Chest Press',
     aliases: ['chest press', 'seated chest press', 'converging chest press', 'plate loaded chest press'],
     primaryMuscle: 'mid_lower_chest',
-    secondaryMuscles: ['upper_chest', 'front_delts', 'triceps_lateral_head'],
+    secondaryMuscles: ['front_delts', 'triceps_lateral_head'],
   },
   {
     name: 'Pec Deck Fly',
     aliases: ['pec deck', 'machine fly', 'chest fly', 'butterfly', 'seated fly', 'dumbbell fly', 'db fly'],
     primaryMuscle: 'mid_lower_chest',
-    secondaryMuscles: ['upper_chest', 'front_delts'],
+    secondaryMuscles: [],
   },
   {
     name: 'Cable Crossover',
     aliases: ['cable fly', 'cable chest fly', 'high to low cable fly', 'standing cable fly'],
     primaryMuscle: 'mid_lower_chest',
-    secondaryMuscles: ['front_delts'],
+    secondaryMuscles: [],
   },
   {
     name: 'Decline Bench Press',
     aliases: ['decline press', 'decline db press', 'decline barbell press', 'lower chest press'],
     primaryMuscle: 'mid_lower_chest',
-    secondaryMuscles: ['triceps_lateral_head', 'front_delts'],
+    secondaryMuscles: ['triceps_lateral_head'],
   },
   {
     name: 'Chest Dips',
     aliases: ['dips', 'weighted dips', 'parallel bar dips', 'dip'],
     primaryMuscle: 'mid_lower_chest',
-    secondaryMuscles: ['triceps_lateral_head', 'triceps_long_head', 'front_delts'],
+    secondaryMuscles: ['triceps_lateral_head', 'front_delts'],
   },
   {
     name: 'Push-Ups',
     aliases: ['push ups', 'pushups', 'push up', 'pushup', 'weighted pushup'],
     primaryMuscle: 'mid_lower_chest',
-    secondaryMuscles: ['front_delts', 'triceps_lateral_head', 'upper_abs'],
+    secondaryMuscles: ['front_delts', 'triceps_lateral_head'],
   },
 
   // ======================== SHOULDERS ========================
@@ -94,61 +99,61 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Face Pulls',
     aliases: ['face pull', 'facepull', 'facepulls', 'rope face pull', 'cable face pull'],
     primaryMuscle: 'rear_delts',
-    secondaryMuscles: ['mid_traps_rhomboids', 'upper_traps', 'lateral_delts'],
+    secondaryMuscles: [],
   },
   {
     name: 'Reverse Pec Deck',
     aliases: ['rear delt fly', 'rear delt machine', 'reverse fly', 'rear delt deck', 'rear deltoid fly'],
     primaryMuscle: 'rear_delts',
-    secondaryMuscles: ['mid_traps_rhomboids', 'lower_traps'],
+    secondaryMuscles: [],
   },
   {
     name: 'Bent-Over Rear Delt Fly',
     aliases: ['bent over rear delt', 'dumbbell rear delt fly', 'rear lateral raise', 'cable rear delt fly'],
     primaryMuscle: 'rear_delts',
-    secondaryMuscles: ['mid_traps_rhomboids', 'lower_traps'],
+    secondaryMuscles: [],
   },
   {
     name: 'Dumbbell Lateral Raises',
     aliases: ['lateral raise', 'lateral raises', 'side raise', 'side raises', 'db lateral raise', 'side lateral raise'],
     primaryMuscle: 'lateral_delts',
-    secondaryMuscles: ['upper_traps', 'front_delts'],
+    secondaryMuscles: [],
   },
   {
     name: 'Cable Lateral Raises',
     aliases: ['cable lateral raise', 'single arm cable lateral raise', 'behind the back cable lateral raise', 'egyptian lateral raise'],
     primaryMuscle: 'lateral_delts',
-    secondaryMuscles: ['upper_traps'],
+    secondaryMuscles: [],
   },
   {
     name: 'Machine Lateral Raises',
     aliases: ['machine lateral raise', 'lateral raise machine'],
     primaryMuscle: 'lateral_delts',
-    secondaryMuscles: ['upper_traps'],
+    secondaryMuscles: [],
   },
   {
     name: 'Upright Row',
     aliases: ['upright rows', 'cable upright row', 'barbell upright row', 'ez bar upright row'],
     primaryMuscle: 'lateral_delts',
-    secondaryMuscles: ['upper_traps', 'front_delts', 'brachialis'],
+    secondaryMuscles: ['upper_traps'],
   },
   {
     name: 'Overhead Press',
     aliases: ['ohp', 'shoulder press', 'military press', 'barbell overhead press', 'standing overhead press'],
     primaryMuscle: 'front_delts',
-    secondaryMuscles: ['lateral_delts', 'upper_chest', 'triceps_lateral_head', 'triceps_long_head'],
+    secondaryMuscles: ['lateral_delts', 'triceps_lateral_head'],
   },
   {
     name: 'Seated Dumbbell Shoulder Press',
     aliases: ['db shoulder press', 'dumbbell shoulder press', 'seated shoulder press', 'arnold press', 'machine shoulder press'],
     primaryMuscle: 'front_delts',
-    secondaryMuscles: ['lateral_delts', 'triceps_lateral_head', 'upper_chest'],
+    secondaryMuscles: ['lateral_delts', 'triceps_lateral_head'],
   },
   {
     name: 'Front Raises',
     aliases: ['front raise', 'dumbbell front raise', 'plate front raise', 'cable front raise'],
     primaryMuscle: 'front_delts',
-    secondaryMuscles: ['upper_chest', 'lateral_delts'],
+    secondaryMuscles: [],
   },
 
   // ======================== BICEPS & FOREARMS ========================
@@ -156,61 +161,61 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Incline Dumbbell Curl',
     aliases: ['incline curl', 'incline curls', 'incline db curl', 'incline bicep curl'],
     primaryMuscle: 'biceps_long_head',
-    secondaryMuscles: ['biceps_short_head', 'brachialis', 'forearms'],
+    secondaryMuscles: ['biceps_short_head'],
   },
   {
     name: 'Bayesian Cable Curl',
     aliases: ['bayesian curl', 'behind the back cable curl', 'single arm cable curl'],
     primaryMuscle: 'biceps_long_head',
-    secondaryMuscles: ['biceps_short_head', 'brachialis'],
+    secondaryMuscles: ['biceps_short_head'],
   },
   {
     name: 'Drag Curl',
     aliases: ['barbell drag curl', 'smith drag curl', 'db drag curl'],
     primaryMuscle: 'biceps_long_head',
-    secondaryMuscles: ['brachialis', 'forearms'],
+    secondaryMuscles: ['brachialis'],
   },
   {
     name: 'Preacher Curl',
     aliases: ['preacher curls', 'ez bar preacher curl', 'machine preacher curl', 'scott curl', 'dumbbell preacher curl'],
     primaryMuscle: 'biceps_short_head',
-    secondaryMuscles: ['biceps_long_head', 'brachialis'],
+    secondaryMuscles: ['biceps_long_head'],
   },
   {
     name: 'Spider Curl',
     aliases: ['spider curls', 'incline bench spider curl'],
     primaryMuscle: 'biceps_short_head',
-    secondaryMuscles: ['biceps_long_head', 'brachialis'],
+    secondaryMuscles: ['biceps_long_head'],
   },
   {
     name: 'Concentration Curl',
     aliases: ['concentration curls', 'seated concentration curl'],
     primaryMuscle: 'biceps_short_head',
-    secondaryMuscles: ['brachialis', 'biceps_long_head'],
+    secondaryMuscles: [],
   },
   {
     name: 'Barbell Bicep Curl',
     aliases: ['barbell curl', 'bicep curl', 'bicep curls', 'ez bar curl', 'standing barbell curl', 'cable bicep curl', 'dumbbell curl', 'db curl'],
     primaryMuscle: 'biceps_short_head',
-    secondaryMuscles: ['biceps_long_head', 'brachialis', 'forearms'],
+    secondaryMuscles: ['biceps_long_head'],
   },
   {
     name: 'Hammer Curl',
     aliases: ['hammer curls', 'db hammer curl', 'dumbbell hammer curl', 'rope hammer curl', 'cross body hammer curl', 'pinwheel curl'],
     primaryMuscle: 'brachialis',
-    secondaryMuscles: ['forearms', 'biceps_long_head'],
+    secondaryMuscles: ['forearms'],
   },
   {
     name: 'Reverse Barbell Curl',
     aliases: ['reverse curl', 'reverse curls', 'reverse ez bar curl', 'reverse grip curl'],
     primaryMuscle: 'forearms',
-    secondaryMuscles: ['brachialis', 'biceps_long_head'],
+    secondaryMuscles: ['brachialis'],
   },
   {
     name: 'Wrist Curls',
     aliases: ['wrist curl', 'forearm curl', 'behind the back wrist curl', 'reverse wrist curl', 'farmers walk', 'farmer carry'],
     primaryMuscle: 'forearms',
-    secondaryMuscles: ['upper_traps'],
+    secondaryMuscles: [],
   },
 
   // ======================== TRICEPS ========================
@@ -218,31 +223,31 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Overhead Tricep Extension',
     aliases: ['overhead cable extension', 'cable overhead tricep extension', 'katana extension', 'french press', 'dumbbell overhead extension', 'overhead extension'],
     primaryMuscle: 'triceps_long_head',
-    secondaryMuscles: ['triceps_lateral_head', 'triceps_medial_head'],
+    secondaryMuscles: ['triceps_medial_head'],
   },
   {
     name: 'Skull Crushers',
     aliases: ['skullcrusher', 'skullcrushers', 'skull crusher', 'lying tricep extension', 'ez bar skullcrusher'],
     primaryMuscle: 'triceps_long_head',
-    secondaryMuscles: ['triceps_lateral_head', 'triceps_medial_head'],
+    secondaryMuscles: ['triceps_lateral_head'],
   },
   {
     name: 'Tricep Rope Pushdown',
     aliases: ['tricep pushdown', 'triceps pushdown', 'rope pushdown', 'cable pushdown', 'v bar pushdown', 'straight bar pushdown', 'pushdown'],
     primaryMuscle: 'triceps_lateral_head',
-    secondaryMuscles: ['triceps_medial_head', 'triceps_long_head'],
+    secondaryMuscles: ['triceps_medial_head'],
   },
   {
     name: 'Single-Arm Tricep Pushdown',
     aliases: ['single arm pushdown', 'one arm tricep pushdown', 'crossbody tricep extension', 'cable tricep kickback', 'tricep kickback'],
     primaryMuscle: 'triceps_lateral_head',
-    secondaryMuscles: ['triceps_long_head', 'triceps_medial_head'],
+    secondaryMuscles: [],
   },
   {
     name: 'Reverse-Grip Tricep Pushdown',
     aliases: ['reverse grip pushdown', 'underhand tricep pushdown', 'close grip bench press', 'jm press', 'diamond pushups', 'tricep dip machine'],
     primaryMuscle: 'triceps_medial_head',
-    secondaryMuscles: ['triceps_lateral_head', 'triceps_long_head'],
+    secondaryMuscles: ['triceps_lateral_head'],
   },
 
   // ======================== BACK ========================
@@ -250,61 +255,61 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Lat Pulldown',
     aliases: ['lat pulldowns', 'wide grip lat pulldown', 'pulldown', 'cable pulldown', 'neutral grip lat pulldown', 'close grip pulldown'],
     primaryMuscle: 'lats',
-    secondaryMuscles: ['mid_traps_rhomboids', 'biceps_long_head', 'brachialis', 'rear_delts'],
+    secondaryMuscles: ['mid_traps_rhomboids'],
   },
   {
     name: 'Pull-Ups',
     aliases: ['pull up', 'pull ups', 'pullup', 'pullups', 'weighted pullups', 'assisted pullup'],
     primaryMuscle: 'lats',
-    secondaryMuscles: ['mid_traps_rhomboids', 'lower_traps', 'brachialis', 'biceps_long_head', 'forearms'],
+    secondaryMuscles: ['mid_traps_rhomboids', 'brachialis'],
   },
   {
     name: 'Chin-Ups',
     aliases: ['chin up', 'chin ups', 'chinup', 'chinups', 'weighted chinups'],
     primaryMuscle: 'lats',
-    secondaryMuscles: ['biceps_short_head', 'biceps_long_head', 'brachialis', 'mid_traps_rhomboids'],
+    secondaryMuscles: ['biceps_short_head', 'biceps_long_head'],
   },
   {
     name: 'Straight-Arm Lat Pulldown',
     aliases: ['straight arm pulldown', 'cable pullover', 'dumbbell pullover', 'lat prayer', 'pullover'],
     primaryMuscle: 'lats',
-    secondaryMuscles: ['triceps_long_head', 'lower_traps'],
+    secondaryMuscles: [],
   },
   {
     name: 'Single-Arm Dumbbell Row',
     aliases: ['dumbbell row', 'db row', 'one arm db row', 'single arm row', 'meadows row'],
     primaryMuscle: 'lats',
-    secondaryMuscles: ['mid_traps_rhomboids', 'rear_delts', 'biceps_long_head', 'forearms'],
+    secondaryMuscles: ['mid_traps_rhomboids'],
   },
   {
     name: 'Seated Cable Row',
     aliases: ['cable row', 'seated row', 'low row', 'close grip cable row', 'v grip row'],
     primaryMuscle: 'mid_traps_rhomboids',
-    secondaryMuscles: ['lats', 'rear_delts', 'lower_traps', 'biceps_long_head'],
+    secondaryMuscles: ['lats'],
   },
   {
     name: 'Barbell Bent-Over Row',
     aliases: ['barbell row', 'bent over row', 'bb row', 'pendlay row', 't bar row', 't-bar row'],
     primaryMuscle: 'mid_traps_rhomboids',
-    secondaryMuscles: ['lats', 'rear_delts', 'lower_back', 'lower_traps', 'brachialis'],
+    secondaryMuscles: ['lats', 'lower_back'],
   },
   {
     name: 'Chest-Supported Row',
     aliases: ['chest supported row', 'machine row', 'seal row', 'wide grip row', 'kelso shrug'],
     primaryMuscle: 'mid_traps_rhomboids',
-    secondaryMuscles: ['rear_delts', 'lower_traps', 'lats'],
+    secondaryMuscles: ['lats', 'rear_delts'],
   },
   {
     name: 'Barbell Shrugs',
     aliases: ['shrugs', 'shrug', 'dumbbell shrugs', 'db shrugs', 'trap bar shrug', 'cable shrug'],
     primaryMuscle: 'upper_traps',
-    secondaryMuscles: ['forearms', 'mid_traps_rhomboids'],
+    secondaryMuscles: [],
   },
   {
     name: 'Y-Raises',
     aliases: ['y raise', 'incline y raise', 'cable y raise', 'prone y raise', 'trap 3 raise'],
     primaryMuscle: 'lower_traps',
-    secondaryMuscles: ['mid_traps_rhomboids', 'rear_delts'],
+    secondaryMuscles: ['rear_delts'],
   },
   {
     name: 'Back Extensions',
@@ -316,7 +321,7 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Conventional Deadlift',
     aliases: ['deadlift', 'barbell deadlift', 'sumo deadlift', 'trap bar deadlift', 'rack pull'],
     primaryMuscle: 'lower_back',
-    secondaryMuscles: ['glutes_max', 'hamstrings', 'upper_traps', 'lats', 'forearms'],
+    secondaryMuscles: ['glutes_max', 'hamstrings'],
   },
 
   // ======================== CORE ========================
@@ -330,19 +335,19 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Hanging Leg Raises',
     aliases: ['hanging leg raise', 'leg raise', 'leg raises', 'captain chair leg raise', 'reverse crunch', 'knee raise', 'toes to bar'],
     primaryMuscle: 'lower_abs',
-    secondaryMuscles: ['upper_abs', 'obliques', 'forearms'],
+    secondaryMuscles: ['upper_abs'],
   },
   {
     name: 'Plank',
     aliases: ['planks', 'ab wheel', 'ab roller', 'dead bug'],
     primaryMuscle: 'upper_abs',
-    secondaryMuscles: ['lower_abs', 'obliques'],
+    secondaryMuscles: ['lower_abs'],
   },
   {
     name: 'Cable Woodchoppers',
     aliases: ['woodchopper', 'woodchoppers', 'russian twist', 'russian twists', 'side plank', 'bicycle crunch', 'pallof press', 'side bend'],
     primaryMuscle: 'obliques',
-    secondaryMuscles: ['upper_abs', 'lower_abs'],
+    secondaryMuscles: [],
   },
 
   // ======================== LEGS ========================
@@ -350,13 +355,13 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Barbell Back Squat',
     aliases: ['squat', 'squats', 'back squat', 'high bar squat', 'smith squat', 'goblet squat'],
     primaryMuscle: 'quads_outer',
-    secondaryMuscles: ['quads_center', 'quads_inner', 'glutes_max', 'adductors', 'lower_back'],
+    secondaryMuscles: ['quads_center', 'quads_inner', 'glutes_max'],
   },
   {
     name: 'Hack Squat',
     aliases: ['pendulum squat', 'front squat', 'heel elevated squat', 'sissy squat'],
     primaryMuscle: 'quads_outer',
-    secondaryMuscles: ['quads_inner', 'quads_center', 'glutes_max'],
+    secondaryMuscles: ['quads_inner', 'quads_center'],
   },
   {
     name: 'Leg Press',
@@ -374,37 +379,37 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Bulgarian Split Squat',
     aliases: ['split squat', 'split squats', 'lunges', 'walking lunges', 'reverse lunge', 'step ups', 'poliquin step up'],
     primaryMuscle: 'quads_inner',
-    secondaryMuscles: ['glutes_max', 'glutes_med', 'quads_outer', 'adductors'],
+    secondaryMuscles: ['glutes_max', 'quads_outer'],
   },
   {
     name: 'Hip Adduction Machine',
     aliases: ['hip adduction', 'adductor machine', 'inner thigh machine', 'copenhagen plank', 'adductors'],
     primaryMuscle: 'adductors',
-    secondaryMuscles: ['quads_inner'],
+    secondaryMuscles: [],
   },
   {
     name: 'Romanian Deadlift (RDL)',
     aliases: ['rdl', 'romanian deadlift', 'db rdl', 'dumbbell rdl', 'stiff leg deadlift', 'sldl'],
     primaryMuscle: 'hamstrings',
-    secondaryMuscles: ['glutes_max', 'lower_back', 'forearms'],
+    secondaryMuscles: ['glutes_max', 'lower_back'],
   },
   {
     name: 'Seated Leg Curl',
     aliases: ['leg curl', 'leg curls', 'hamstring curl', 'lying leg curl', 'nordic curl', 'standing leg curl'],
     primaryMuscle: 'hamstrings',
-    secondaryMuscles: ['calves_gastroc'],
+    secondaryMuscles: [],
   },
   {
     name: 'Barbell Hip Thrust',
     aliases: ['hip thrust', 'hip thrusts', 'glute bridge', 'smith hip thrust', 'machine hip thrust', 'cable kickback', 'glute kickback'],
     primaryMuscle: 'glutes_max',
-    secondaryMuscles: ['hamstrings', 'glutes_med'],
+    secondaryMuscles: ['glutes_med'],
   },
   {
     name: 'Hip Abduction Machine',
     aliases: ['hip abduction', 'abductor machine', 'cable hip abduction', 'clamshell', 'lateral band walk', 'side glute'],
     primaryMuscle: 'glutes_med',
-    secondaryMuscles: ['glutes_max'],
+    secondaryMuscles: [],
   },
   {
     name: 'Standing Calf Raises',
@@ -416,7 +421,7 @@ export const EXERCISE_LIBRARY: ExerciseTemplate[] = [
     name: 'Seated Calf Raises',
     aliases: ['seated calf raise', 'soleus raise', 'bent knee calf raise'],
     primaryMuscle: 'calves_soleus',
-    secondaryMuscles: ['calves_gastroc'],
+    secondaryMuscles: [],
   },
 ];
 
@@ -436,7 +441,7 @@ function tokenize(text: string): string[] {
 
 /**
  * Matches an exercise name against the library and keyword rules to automatically
- * identify its primary and secondary muscles.
+ * identify muscles receiving meaningful training stimulus.
  */
 export function detectExerciseMuscles(input: string): ExerciseMatchResult | null {
   const norm = normalize(input);
@@ -511,14 +516,14 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     };
   }
 
-  // 3. Fallback biomechanical keyword rules for custom phrasing
+  // 3. Fallback biomechanical keyword rules (strict meaningful stimulus only)
   const has = (...words: string[]) => words.some((w) => norm.includes(w));
 
   if (has('face pull', 'facepull', 'rear delt', 'reverse fly', 'reverse pec')) {
     return {
       matchedName: input.trim(),
       primaryMuscle: 'rear_delts',
-      secondaryMuscles: ['mid_traps_rhomboids', 'upper_traps'],
+      secondaryMuscles: [],
       confidence: 'keyword',
     };
   }
@@ -526,7 +531,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'lateral_delts',
-      secondaryMuscles: ['upper_traps'],
+      secondaryMuscles: [],
       confidence: 'keyword',
     };
   }
@@ -534,7 +539,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'brachialis',
-      secondaryMuscles: ['forearms', 'biceps_long_head'],
+      secondaryMuscles: ['forearms'],
       confidence: 'keyword',
     };
   }
@@ -542,7 +547,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'biceps_long_head',
-      secondaryMuscles: ['biceps_short_head', 'brachialis'],
+      secondaryMuscles: ['biceps_short_head'],
       confidence: 'keyword',
     };
   }
@@ -550,7 +555,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'biceps_short_head',
-      secondaryMuscles: ['biceps_long_head', 'brachialis'],
+      secondaryMuscles: ['biceps_long_head'],
       confidence: 'keyword',
     };
   }
@@ -558,7 +563,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'biceps_short_head',
-      secondaryMuscles: ['biceps_long_head', 'brachialis', 'forearms'],
+      secondaryMuscles: ['biceps_long_head'],
       confidence: 'keyword',
     };
   }
@@ -566,7 +571,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'triceps_long_head',
-      secondaryMuscles: ['triceps_lateral_head', 'triceps_medial_head'],
+      secondaryMuscles: ['triceps_medial_head'],
       confidence: 'keyword',
     };
   }
@@ -574,27 +579,43 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'triceps_lateral_head',
-      secondaryMuscles: ['triceps_long_head', 'triceps_medial_head'],
+      secondaryMuscles: ['triceps_medial_head'],
       confidence: 'keyword',
     };
   }
-  if (has('incline') && has('press', 'bench', 'fly', 'chest')) {
+  if (has('incline') && has('press', 'bench', 'chest')) {
     return {
       matchedName: input.trim(),
       primaryMuscle: 'upper_chest',
+      secondaryMuscles: ['front_delts'],
+      confidence: 'keyword',
+    };
+  }
+  if (has('incline') && has('fly')) {
+    return {
+      matchedName: input.trim(),
+      primaryMuscle: 'upper_chest',
+      secondaryMuscles: [],
+      confidence: 'keyword',
+    };
+  }
+  if (has('fly', 'pec deck')) {
+    return {
+      matchedName: input.trim(),
+      primaryMuscle: 'mid_lower_chest',
+      secondaryMuscles: [],
+      confidence: 'keyword',
+    };
+  }
+  if (has('bench', 'chest', 'pushup', 'push up')) {
+    return {
+      matchedName: input.trim(),
+      primaryMuscle: 'mid_lower_chest',
       secondaryMuscles: ['front_delts', 'triceps_lateral_head'],
       confidence: 'keyword',
     };
   }
-  if (has('bench', 'chest', 'pec', 'fly', 'pushup', 'push up')) {
-    return {
-      matchedName: input.trim(),
-      primaryMuscle: 'mid_lower_chest',
-      secondaryMuscles: ['upper_chest', 'front_delts', 'triceps_lateral_head'],
-      confidence: 'keyword',
-    };
-  }
-  if (has('shoulder press', 'overhead press', 'front raise', 'ohp')) {
+  if (has('shoulder press', 'overhead press', 'ohp')) {
     return {
       matchedName: input.trim(),
       primaryMuscle: 'front_delts',
@@ -602,11 +623,27 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
       confidence: 'keyword',
     };
   }
-  if (has('pulldown', 'pullup', 'pull up', 'chinup', 'chin up', 'lat', 'pullover')) {
+  if (has('front raise')) {
+    return {
+      matchedName: input.trim(),
+      primaryMuscle: 'front_delts',
+      secondaryMuscles: [],
+      confidence: 'keyword',
+    };
+  }
+  if (has('pulldown', 'pullup', 'pull up', 'lat', 'pullover')) {
     return {
       matchedName: input.trim(),
       primaryMuscle: 'lats',
-      secondaryMuscles: ['mid_traps_rhomboids', 'biceps_long_head', 'brachialis'],
+      secondaryMuscles: [],
+      confidence: 'keyword',
+    };
+  }
+  if (has('chinup', 'chin up')) {
+    return {
+      matchedName: input.trim(),
+      primaryMuscle: 'lats',
+      secondaryMuscles: ['biceps_short_head', 'biceps_long_head'],
       confidence: 'keyword',
     };
   }
@@ -614,7 +651,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'mid_traps_rhomboids',
-      secondaryMuscles: ['lats', 'rear_delts', 'biceps_long_head'],
+      secondaryMuscles: ['lats'],
       confidence: 'keyword',
     };
   }
@@ -622,7 +659,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'upper_traps',
-      secondaryMuscles: ['forearms'],
+      secondaryMuscles: [],
       confidence: 'keyword',
     };
   }
@@ -630,7 +667,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'calves_soleus',
-      secondaryMuscles: ['calves_gastroc'],
+      secondaryMuscles: [],
       confidence: 'keyword',
     };
   }
@@ -642,11 +679,19 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
       confidence: 'keyword',
     };
   }
-  if (has('hamstring', 'leg curl', 'rdl', 'romanian')) {
+  if (has('rdl', 'romanian')) {
     return {
       matchedName: input.trim(),
       primaryMuscle: 'hamstrings',
       secondaryMuscles: ['glutes_max', 'lower_back'],
+      confidence: 'keyword',
+    };
+  }
+  if (has('hamstring', 'leg curl')) {
+    return {
+      matchedName: input.trim(),
+      primaryMuscle: 'hamstrings',
+      secondaryMuscles: [],
       confidence: 'keyword',
     };
   }
@@ -662,7 +707,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'glutes_max',
-      secondaryMuscles: ['hamstrings', 'glutes_med'],
+      secondaryMuscles: ['glutes_med'],
       confidence: 'keyword',
     };
   }
@@ -670,7 +715,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'obliques',
-      secondaryMuscles: ['upper_abs'],
+      secondaryMuscles: [],
       confidence: 'keyword',
     };
   }
@@ -694,7 +739,7 @@ export function detectExerciseMuscles(input: string): ExerciseMatchResult | null
     return {
       matchedName: input.trim(),
       primaryMuscle: 'forearms',
-      secondaryMuscles: ['brachialis'],
+      secondaryMuscles: [],
       confidence: 'keyword',
     };
   }

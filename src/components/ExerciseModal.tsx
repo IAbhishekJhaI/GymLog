@@ -219,9 +219,12 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
 
           {/* Secondary Muscles */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
               Secondary Muscles (optional)
             </label>
+            <p className="text-[11px] text-slate-500 mb-2">
+              Only add muscles that get strong working stimulus (skip mild stabilizers).
+            </p>
             <div className="flex flex-wrap gap-1.5">
               {MUSCLES.filter((m) => m.id !== primaryMuscle).map((m) => {
                 const active = secondaryMuscles.includes(m.id);
