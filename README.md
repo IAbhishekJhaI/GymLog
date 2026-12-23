@@ -25,10 +25,13 @@ npm run cap:sync
 npm run cap:open
 ```
 
-## Building the Android APK
-From `android/`:
+## Building & Updating the Android APK
 ```powershell
-.\gradlew.bat assembleDebug
+# Build web bundle, sync Capacitor, and compile APK in one command
+npm run apk
+
+# Same as above + install update over USB (preserves saved workouts)
+npm run apk:install
 ```
 The compiled APK is output to:
 `android\app\build\outputs\apk\debug\app-debug.apk`
