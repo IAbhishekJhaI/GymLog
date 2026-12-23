@@ -17,7 +17,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Upper Chest',
     shortName: 'Upper Chest',
     subtitle: 'Clavicular Pectoralis',
-    views: ['front'],
+    focusCamera: 'front',
     group: 'Chest',
   },
   {
@@ -25,7 +25,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Mid & Lower Chest',
     shortName: 'Mid/Low Chest',
     subtitle: 'Sternal & Costal Pecs',
-    views: ['front'],
+    focusCamera: 'front',
     group: 'Chest',
   },
 
@@ -35,7 +35,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Front Delts',
     shortName: 'Front Delt',
     subtitle: 'Anterior Deltoid',
-    views: ['front', 'right', 'left'],
+    focusCamera: 'front',
     group: 'Shoulders',
   },
   {
@@ -43,7 +43,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Lateral Delts',
     shortName: 'Lateral Delt',
     subtitle: 'Side / Medial Deltoid',
-    views: ['right', 'left', 'front', 'back'],
+    focusCamera: 'side',
     group: 'Shoulders',
   },
   {
@@ -51,7 +51,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Rear Delts',
     shortName: 'Rear Delt',
     subtitle: 'Posterior Deltoid',
-    views: ['back', 'right', 'left'],
+    focusCamera: 'back',
     group: 'Shoulders',
   },
 
@@ -61,7 +61,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Biceps Long Head',
     shortName: 'Bicep Long',
     subtitle: 'Outer Peak of Bicep',
-    views: ['front', 'right', 'left'],
+    focusCamera: 'arms',
     group: 'Biceps & Forearms',
   },
   {
@@ -69,7 +69,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Biceps Short Head',
     shortName: 'Bicep Short',
     subtitle: 'Inner Thickness of Bicep',
-    views: ['front'],
+    focusCamera: 'arms',
     group: 'Biceps & Forearms',
   },
   {
@@ -77,7 +77,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Brachialis',
     shortName: 'Brachialis',
     subtitle: 'Outer Side Upper Arm (Under Bicep)',
-    views: ['right', 'left', 'front'],
+    focusCamera: 'arms',
     group: 'Biceps & Forearms',
   },
   {
@@ -85,7 +85,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Forearms',
     shortName: 'Forearms',
     subtitle: 'Brachioradialis & Wrist Flexors',
-    views: ['front', 'right', 'back', 'left'],
+    focusCamera: 'arms',
     group: 'Biceps & Forearms',
   },
 
@@ -95,7 +95,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Triceps Long Head',
     shortName: 'Tricep Long',
     subtitle: 'Inner Back Arm (Largest Head)',
-    views: ['back', 'right', 'left'],
+    focusCamera: 'back',
     group: 'Triceps',
   },
   {
@@ -103,7 +103,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Triceps Lateral Head',
     shortName: 'Tricep Lat.',
     subtitle: 'Outer Horseshoe of Tricep',
-    views: ['back', 'right', 'left'],
+    focusCamera: 'back',
     group: 'Triceps',
   },
   {
@@ -111,7 +111,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Triceps Medial Head',
     shortName: 'Tricep Med.',
     subtitle: 'Lower Tricep Above Elbow',
-    views: ['back', 'right', 'left'],
+    focusCamera: 'back',
     group: 'Triceps',
   },
 
@@ -121,7 +121,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Upper Traps',
     shortName: 'Upper Traps',
     subtitle: 'Neck & Upper Shoulder Slope',
-    views: ['front', 'back'],
+    focusCamera: 'back',
     group: 'Back',
   },
   {
@@ -129,7 +129,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Mid Traps & Rhomboids',
     shortName: 'Mid Traps',
     subtitle: 'Between Shoulder Blades',
-    views: ['back'],
+    focusCamera: 'back',
     group: 'Back',
   },
   {
@@ -137,7 +137,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Lower Traps',
     shortName: 'Lower Traps',
     subtitle: 'Mid-Spine Scapular Stabilizers',
-    views: ['back'],
+    focusCamera: 'back',
     group: 'Back',
   },
   {
@@ -145,7 +145,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Lats',
     shortName: 'Lats',
     subtitle: 'Latissimus Dorsi (Wings)',
-    views: ['back'],
+    focusCamera: 'back',
     group: 'Back',
   },
   {
@@ -153,7 +153,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Lower Back',
     shortName: 'Lower Back',
     subtitle: 'Spinal Erectors',
-    views: ['back'],
+    focusCamera: 'back',
     group: 'Back',
   },
 
@@ -163,7 +163,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Upper Abs',
     shortName: 'Upper Abs',
     subtitle: 'Upper Rectus Abdominis',
-    views: ['front'],
+    focusCamera: 'upper',
     group: 'Core',
   },
   {
@@ -171,7 +171,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Lower Abs',
     shortName: 'Lower Abs',
     subtitle: 'Lower Rectus Abdominis',
-    views: ['front'],
+    focusCamera: 'upper',
     group: 'Core',
   },
   {
@@ -179,7 +179,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Obliques',
     shortName: 'Obliques',
     subtitle: 'Side Core & Serratus',
-    views: ['front', 'right', 'left'],
+    focusCamera: 'side',
     group: 'Core',
   },
 
@@ -189,7 +189,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Glutes',
     shortName: 'Glutes',
     subtitle: 'Gluteus Maximus',
-    views: ['back', 'right', 'left'],
+    focusCamera: 'back',
     group: 'Legs',
   },
   {
@@ -197,7 +197,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Side Glutes',
     shortName: 'Side Glutes',
     subtitle: 'Gluteus Medius (Upper/Outer Hip)',
-    views: ['right', 'left', 'back'],
+    focusCamera: 'side',
     group: 'Legs',
   },
   {
@@ -205,7 +205,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Outer Quads',
     shortName: 'Outer Quad',
     subtitle: 'Vastus Lateralis (Quad Sweep)',
-    views: ['front', 'right', 'left'],
+    focusCamera: 'legs',
     group: 'Legs',
   },
   {
@@ -213,7 +213,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Front Quads',
     shortName: 'Front Quad',
     subtitle: 'Rectus Femoris (Center Thigh)',
-    views: ['front'],
+    focusCamera: 'legs',
     group: 'Legs',
   },
   {
@@ -221,7 +221,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Inner Quads (VMO)',
     shortName: 'Inner Quad',
     subtitle: 'Vastus Medialis (Teardrop)',
-    views: ['front'],
+    focusCamera: 'legs',
     group: 'Legs',
   },
   {
@@ -229,7 +229,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Inner Thighs',
     shortName: 'Adductors',
     subtitle: 'Hip Adductors',
-    views: ['front'],
+    focusCamera: 'legs',
     group: 'Legs',
   },
   {
@@ -237,7 +237,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Hamstrings',
     shortName: 'Hamstrings',
     subtitle: 'Back Thighs (Biceps Femoris & Semi)',
-    views: ['back'],
+    focusCamera: 'back',
     group: 'Legs',
   },
   {
@@ -245,7 +245,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Upper Calves',
     shortName: 'Upper Calf',
     subtitle: 'Gastrocnemius',
-    views: ['front', 'back'],
+    focusCamera: 'back',
     group: 'Legs',
   },
   {
@@ -253,7 +253,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Lower Calves',
     shortName: 'Soleus',
     subtitle: 'Soleus (Deep Lower Calf)',
-    views: ['front', 'back'],
+    focusCamera: 'back',
     group: 'Legs',
   },
 ];
@@ -269,9 +269,7 @@ export const MUSCLE_MAP: Record<MuscleId, MuscleInfo> = MUSCLES.reduce(
 export const RECENCY_STYLES: Record<
   RecencyLevel,
   {
-    fill: string;
-    fillSelected: string;
-    stroke: string;
+    hex: number;
     badgeBg: string;
     badgeText: string;
     dot: string;
@@ -280,9 +278,7 @@ export const RECENCY_STYLES: Record<
   }
 > = {
   recent: {
-    fill: '#F97316',
-    fillSelected: '#FB923C',
-    stroke: '#FED7AA',
+    hex: 0xf97316,
     badgeBg: 'bg-orange-500/20 border-orange-500/40',
     badgeText: 'text-orange-300',
     dot: 'bg-orange-500',
@@ -290,9 +286,7 @@ export const RECENCY_STYLES: Record<
     shortLabel: '0–1d',
   },
   recovering: {
-    fill: '#EAB308',
-    fillSelected: '#FACC15',
-    stroke: '#FEF08A',
+    hex: 0xeab308,
     badgeBg: 'bg-yellow-500/20 border-yellow-500/40',
     badgeText: 'text-yellow-300',
     dot: 'bg-yellow-400',
@@ -300,9 +294,7 @@ export const RECENCY_STYLES: Record<
     shortLabel: '2–3d',
   },
   ready: {
-    fill: '#10B981',
-    fillSelected: '#34D399',
-    stroke: '#A7F3D0',
+    hex: 0x10b981,
     badgeBg: 'bg-emerald-500/20 border-emerald-500/40',
     badgeText: 'text-emerald-300',
     dot: 'bg-emerald-500',
@@ -310,9 +302,7 @@ export const RECENCY_STYLES: Record<
     shortLabel: '4–6d',
   },
   untrained: {
-    fill: '#334155',
-    fillSelected: '#475569',
-    stroke: '#94A3B8',
+    hex: 0x475569,
     badgeBg: 'bg-slate-700/60 border-slate-600/60',
     badgeText: 'text-slate-300',
     dot: 'bg-slate-500',

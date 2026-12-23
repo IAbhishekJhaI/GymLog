@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Dumbbell, Eye, EyeOff, History, RotateCcw, RotateCw, Sparkles, User } from 'lucide-react';
+import { Dumbbell, History, Sparkles, User } from 'lucide-react';
 import { ExerciseModal } from './components/ExerciseModal';
 import { ExercisesTab } from './components/ExercisesTab';
 import { HistoryTab } from './components/HistoryTab';
 import { LogWorkoutModal } from './components/LogWorkoutModal';
 import { MuscleDetailSheet } from './components/MuscleDetailSheet';
-import { MuscleMap } from './components/MuscleMap';
+import { MuscleMap3D } from './components/MuscleMap3D';
 import { QuickLogModal } from './components/QuickLogModal';
 import { MUSCLE_GROUPS, MUSCLE_MAP, MUSCLES, RECENCY_STYLES } from './data/muscles';
 import { createId, loadAppData, saveAppData } from './data/storage';
 import type {
   AppData,
-  BodyRegion,
-  BodyView,
+  CameraPreset,
   Exercise,
   MuscleGroup,
   MuscleId,
@@ -23,17 +22,11 @@ import { computeMuscleRecency } from './utils/recency';
 
 type Tab = 'map' | 'exercises' | 'history';
 
-const ANGLE_ORDER: BodyView[] = ['front', 'right', 'back', 'left'];
-
-const ANGLE_META: Record<BodyView, { label: string; deg: string }> = {
-  front: { label: 'Front', deg: '0°' },
-  right: { label: 'Right', deg: '90°' },
-  back: { label: 'Back', deg: '180°' },
-  left: { label: 'Left', deg: '270°' },
-};
-
-const REGION_OPTIONS: Array<{ id: BodyRegion; label: string }> = [
-  { id: 'full', label: 'Full' },
+const CAMERA_BUTTONS: Array<{ id: CameraPreset; label: string }> = [
+  { id: 'full', label: '3/4' },
+  { id: 'front', label: 'Front' },
+  { id: 'side', label: 'Side' },
+  { id: 'back', label: 'Back' },
   { id: 'upper', label: 'Upper' },
   { id: 'arms', label: 'Arms' },
   { id: 'legs', label: 'Legs' },
@@ -44,9 +37,8 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
 
   const [activeTab, setActiveTab] = useState<Tab>('map');
-  const [bodyView, setBodyView] = useState<BodyView>('front');
-  const [bodyRegion, setBodyRegion] = useState<BodyRegion>('full');
-  const [showLabels, setShowLabels] = useState(true);
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('full');
+  const [cameraRequestNonce, setCameraRequestNonce] = useState(0);
   const [selectedMuscle, setSelectedMuscle] = useState<MuscleId | null>(null);
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<MuscleGroup | 'All'>('All');
 
@@ -90,6 +82,11 @@ export default function App() {
     window.setTimeout(() => {
       setToast((curr) => (curr === msg ? null : curr));
     }, 2800);
+  };
+
+  const focusCamera = (preset: CameraPreset) => {
+    setCameraPreset(preset);
+    setCameraRequestNonce((n) => n + 1);
   };
 
   const recencyByMuscle = useMemo(
@@ -216,7 +213,6 @@ export default function App() {
     setData((prev) => {
       let nextExercises = prev.exercises;
       if (!targetExerciseId) {
-        // Double check by case-insensitive name in latest state
         const found = prev.exercises.find(
           (e) => e.name.trim().toLowerCase() === payload.exerciseName.toLowerCase()
         );
@@ -250,27 +246,14 @@ export default function App() {
       };
     });
 
-    // Switch body map view automatically so user immediately sees their trained primary muscle light up!
+    // Smoothly orbit the 3D body to face the newly logged primary muscle!
     const primaryInfo = MUSCLE_MAP[payload.primaryMuscle];
-    if (primaryInfo && !primaryInfo.views.includes(bodyView)) {
-      setBodyView(primaryInfo.views[0]);
+    if (primaryInfo) {
+      focusCamera(primaryInfo.focusCamera);
     }
 
     setQuickLogOpen(false);
-    showToast(
-      `Logged ${payload.exerciseName} → ${MUSCLE_MAP[payload.primaryMuscle].shortName}`
-    );
-  };
-
-  const handleRotate = (direction: 'left' | 'right') => {
-    setBodyView((curr) => {
-      const idx = ANGLE_ORDER.indexOf(curr);
-      const nextIdx =
-        direction === 'right'
-          ? (idx + 1) % ANGLE_ORDER.length
-          : (idx - 1 + ANGLE_ORDER.length) % ANGLE_ORDER.length;
-      return ANGLE_ORDER[nextIdx];
-    });
+    showToast(`Logged ${payload.exerciseName} → ${MUSCLE_MAP[payload.primaryMuscle].shortName}`);
   };
 
   const handleDeleteLog = (logId: string) => {
@@ -324,166 +307,109 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
-        {activeTab === 'map' && (
-          <div className="px-4 pt-3 pb-24 space-y-3">
-            {/* Controls: 4-Angle Switcher + Names toggle */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="grid grid-cols-4 p-1 rounded-2xl bg-[#121826] border border-slate-800 flex-1">
-                {ANGLE_ORDER.map((angle) => (
-                  <button
-                    key={angle}
-                    type="button"
-                    onClick={() => setBodyView(angle)}
-                    className={`py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
-                      bodyView === angle ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'
-                    }`}
-                  >
-                    {ANGLE_META[angle].label}
-                  </button>
-                ))}
-              </div>
-
+        {/* Keep 3D map mounted (paused when hidden) so tab switching stays instant with zero WebGL reload */}
+        <div className={activeTab === 'map' ? 'px-4 pt-3 pb-24 space-y-3' : 'hidden'}>
+          {/* Camera angle & zoom preset strip */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[#121826] border border-slate-800">
+            {CAMERA_BUTTONS.map((btn) => (
               <button
+                key={btn.id}
                 type="button"
-                onClick={() => setShowLabels((v) => !v)}
-                aria-label="Toggle muscle names"
-                className="px-3 py-2 rounded-2xl bg-[#121826] border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-1.5 active:scale-95 shrink-0"
+                onClick={() => focusCamera(btn.id)}
+                className={`flex-1 min-w-[48px] py-1.5 px-2 rounded-xl text-[11px] font-bold transition-colors shrink-0 ${
+                  cameraPreset === btn.id
+                    ? 'bg-emerald-500 text-slate-950'
+                    : 'text-slate-400 active:bg-slate-800'
+                }`}
               >
-                {showLabels ? (
-                  <Eye className="w-3.5 h-3.5 text-emerald-400" />
-                ) : (
-                  <EyeOff className="w-3.5 h-3.5 text-slate-500" />
-                )}
-                Names
+                {btn.label}
               </button>
+            ))}
+          </div>
+
+          {/* Interactive 3D Anatomical Body Card */}
+          <div className="rounded-3xl bg-[#111827]/75 border border-slate-800/80 p-2">
+            <MuscleMap3D
+              cameraPreset={cameraPreset}
+              cameraRequestNonce={cameraRequestNonce}
+              selectedMuscle={selectedMuscle}
+              recencyByMuscle={recencyByMuscle}
+              active={activeTab === 'map'}
+              onSelectMuscle={(id) => setSelectedMuscle(id)}
+            />
+
+            {/* Compact recency legend */}
+            <div className="mt-2.5 px-2 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[11px] text-slate-400">
+              {(['recent', 'recovering', 'ready', 'untrained'] as const).map((level) => (
+                <div key={level} className="flex items-center gap-1.5">
+                  <span className={`w-2.5 h-2.5 rounded-full ${RECENCY_STYLES[level].dot}`} />
+                  <span>{RECENCY_STYLES[level].shortLabel}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-center text-[11px] text-slate-500 mt-1 pb-0.5">
+              Drag to rotate 360° · Pinch to zoom · Tap any muscle
+            </p>
+          </div>
+
+          {/* Grouped detailed muscle directory */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Detailed Muscles ({MUSCLES.length})
+              </h2>
             </div>
 
-            {/* Region Zoom Bar */}
-            <div className="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-[#121826] border border-slate-800/90">
-              {REGION_OPTIONS.map((opt) => (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {(['All', ...MUSCLE_GROUPS] as const).map((grp) => (
                 <button
-                  key={opt.id}
+                  key={grp}
                   type="button"
-                  onClick={() => setBodyRegion(opt.id)}
-                  className={`py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
-                    bodyRegion === opt.id
-                      ? 'bg-slate-800 text-white border border-slate-700'
-                      : 'text-slate-400'
+                  onClick={() => setSelectedGroupFilter(grp)}
+                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 border transition-colors ${
+                    selectedGroupFilter === grp
+                      ? 'bg-white text-slate-950 border-white'
+                      : 'bg-[#121826] text-slate-300 border-slate-800'
                   }`}
                 >
-                  {opt.label}
+                  {grp}
                 </button>
               ))}
             </div>
 
-            {/* Interactive Muscle Map Card */}
-            <div className="rounded-3xl bg-[#111827]/75 border border-slate-800/80 px-1.5 pt-2 pb-3 relative">
-              {/* Subtle top-bar rotation buttons + current angle indicator */}
-              <div className="flex items-center justify-between px-2.5 pb-1">
-                <button
-                  type="button"
-                  onClick={() => handleRotate('left')}
-                  aria-label="Rotate body left"
-                  className="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-300 flex items-center gap-1 active:scale-95"
-                >
-                  <RotateCcw className="w-3 h-3 text-emerald-400" />
-                  Turn
-                </button>
-                <span className="text-[11px] font-semibold text-slate-400">
-                  {ANGLE_META[bodyView].label} View · {ANGLE_META[bodyView].deg}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleRotate('right')}
-                  aria-label="Rotate body right"
-                  className="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-300 flex items-center gap-1 active:scale-95"
-                >
-                  Turn
-                  <RotateCw className="w-3 h-3 text-emerald-400" />
-                </button>
-              </div>
-
-              <MuscleMap
-                view={bodyView}
-                region={bodyRegion}
-                selectedMuscle={selectedMuscle}
-                recencyByMuscle={recencyByMuscle}
-                exerciseCounts={exerciseCounts}
-                showLabels={showLabels}
-                onSelectMuscle={(id) => setSelectedMuscle(id)}
-                onRotate={handleRotate}
-              />
-
-              {/* Compact recency legend */}
-              <div className="mt-2 px-2 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[11px] text-slate-400">
-                {(['recent', 'recovering', 'ready', 'untrained'] as const).map((level) => (
-                  <div key={level} className="flex items-center gap-1.5">
-                    <span className={`w-2.5 h-2.5 rounded-full ${RECENCY_STYLES[level].dot}`} />
-                    <span>{RECENCY_STYLES[level].shortLabel}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-center text-[11px] text-slate-500 mt-1">
-                Swipe body to rotate 360° · Tap any muscle or label
-              </p>
-            </div>
-
-            {/* Grouped detailed muscle directory */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between px-1">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Detailed Muscles ({MUSCLES.length})
-                </h2>
-              </div>
-
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                {(['All', ...MUSCLE_GROUPS] as const).map((grp) => (
+            <div className="grid grid-cols-2 gap-2">
+              {visibleMuscleCards.map((m) => {
+                const rec = recencyByMuscle[m.id];
+                const style = RECENCY_STYLES[rec.level];
+                const exCount = exerciseCounts[m.id];
+                return (
                   <button
-                    key={grp}
+                    key={m.id}
                     type="button"
-                    onClick={() => setSelectedGroupFilter(grp)}
-                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 border transition-colors ${
-                      selectedGroupFilter === grp
-                        ? 'bg-white text-slate-950 border-white'
-                        : 'bg-[#121826] text-slate-300 border-slate-800'
-                    }`}
+                    onClick={() => {
+                      setSelectedMuscle(m.id);
+                      focusCamera(m.focusCamera);
+                    }}
+                    className="rounded-2xl bg-[#121826] border border-slate-800/90 px-3 py-2.5 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition-transform"
                   >
-                    {grp}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {visibleMuscleCards.map((m) => {
-                  const rec = recencyByMuscle[m.id];
-                  const style = RECENCY_STYLES[rec.level];
-                  const exCount = exerciseCounts[m.id];
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setSelectedMuscle(m.id)}
-                      className="rounded-2xl bg-[#121826] border border-slate-800/90 px-3 py-2.5 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition-transform"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full shrink-0 ${style.dot}`} />
-                          <span className="text-xs font-semibold text-white truncate">{m.name}</span>
-                        </div>
-                        <p className="text-[10px] text-slate-500 mt-0.5 truncate pl-4">
-                          {exCount > 0 ? `${exCount} ${exCount === 1 ? 'exercise' : 'exercises'}` : m.subtitle}
-                        </p>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${style.dot}`} />
+                        <span className="text-xs font-semibold text-white truncate">{m.name}</span>
                       </div>
-                      <span className="text-[10px] font-semibold text-slate-400 shrink-0">
-                        {rec.daysAgo === null ? '—' : rec.daysAgo === 0 ? 'Today' : `${rec.daysAgo}d`}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      <p className="text-[10px] text-slate-500 mt-0.5 truncate pl-4">
+                        {exCount > 0 ? `${exCount} ${exCount === 1 ? 'exercise' : 'exercises'}` : m.subtitle}
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-semibold text-slate-400 shrink-0">
+                      {rec.daysAgo === null ? '—' : rec.daysAgo === 0 ? 'Today' : `${rec.daysAgo}d`}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-        )}
+        </div>
 
         {activeTab === 'exercises' && (
           <ExercisesTab
@@ -523,7 +449,7 @@ export default function App() {
             }`}
           >
             <User className="w-5 h-5" />
-            <span className="text-[11px] font-semibold mt-0.5">Body Map</span>
+            <span className="text-[11px] font-semibold mt-0.5">Body 3D</span>
           </button>
 
           <button

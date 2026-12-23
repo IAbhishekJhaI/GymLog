@@ -36,9 +36,7 @@ export type MuscleId =
   | 'calves_gastroc'
   | 'calves_soleus';
 
-export type BodyView = 'front' | 'right' | 'back' | 'left';
-
-export type BodyRegion = 'full' | 'upper' | 'arms' | 'legs';
+export type CameraPreset = 'full' | 'front' | 'side' | 'back' | 'upper' | 'arms' | 'legs';
 
 export type MuscleGroup =
   | 'Chest'
@@ -54,7 +52,7 @@ export interface MuscleInfo {
   name: string;
   shortName: string;
   subtitle: string;
-  views: BodyView[];
+  focusCamera: CameraPreset;
   group: MuscleGroup;
 }
 
