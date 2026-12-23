@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Dumbbell, History, Sparkles, User } from 'lucide-react';
 import { ExerciseModal } from './components/ExerciseModal';
 import { ExercisesTab } from './components/ExercisesTab';
+import { GymLogLogo } from './components/GymLogLogo';
 import { HistoryTab } from './components/HistoryTab';
 import { LogWorkoutModal } from './components/LogWorkoutModal';
 import { MuscleDetailSheet } from './components/MuscleDetailSheet';
@@ -282,9 +283,7 @@ export default function App() {
       {/* Top App Bar */}
       <header className="sticky top-0 z-20 bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-800/90 px-4 pb-3 safe-top flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-lime-400/15 border border-lime-400/40 text-lime-400 shrink-0">
-            <Dumbbell className="w-4 h-4" />
-          </span>
+          <GymLogLogo className="w-8 h-8 rounded-xl border border-zinc-800 shrink-0" />
           <div className="min-w-0">
             <h1 className="text-base font-extrabold tracking-tight text-white leading-none">
               GymLog

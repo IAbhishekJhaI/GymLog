@@ -1,7 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#09090B"/>
-  <rect x="8" y="8" width="112" height="112" rx="22" fill="#141417" stroke="#A3E635" stroke-opacity="0.45" stroke-width="2.5"/>
-  <g fill="none" stroke="#A3E635" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M34 52v24M24 58v12M94 52v24M104 58v12M34 64h60"/>
+  <defs>
+    <clipPath id="tile">
+      <rect width="128" height="128" rx="28"/>
+    </clipPath>
+    <linearGradient id="limeGrad" gradientUnits="userSpaceOnUse" x1="-4.5" y1="0" x2="4.5" y2="0">
+      <stop offset="0%" stop-color="#D9F99D"/>
+      <stop offset="55%" stop-color="#A3E635"/>
+      <stop offset="100%" stop-color="#65A30D"/>
+    </linearGradient>
+    <!-- 45-degree unit grid aligned exactly to the 9x5 dumbbell geometry (u = 9.6) -->
+    <pattern id="diagGrid" width="9.6" height="9.6" patternUnits="userSpaceOnUse" patternTransform="translate(64 64) rotate(-45) translate(4.8 4.8)">
+      <path d="M 9.6 0 L 0 0 0 9.6" fill="none" stroke="#FFFFFF" stroke-opacity="0.075" stroke-width="0.65"/>
+    </pattern>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="128" height="128" fill="#09090B"/>
+    <rect width="128" height="128" fill="url(#diagGrid)"/>
+
+    <!-- Capacitor-inspired 45-degree grid-locked geometric dumbbell (9u x 5u, u = 9.6) -->
+    <g transform="translate(64 64) rotate(-45) scale(9.6)" fill="url(#limeGrad)">
+      <!-- Left outer plate (1u x 3u) -->
+      <rect x="-4.5" y="-1.5" width="1" height="3"/>
+      <!-- Center H-frame: inner plates (1u x 5u) + handle bar (3u x 1u) -->
+      <path d="M -2.5 -2.5 H -1.5 V -0.5 H 1.5 V -2.5 H 2.5 V 2.5 H 1.5 V 0.5 H -1.5 V 2.5 H -2.5 Z"/>
+      <!-- Right outer plate (1u x 3u) -->
+      <rect x="3.5" y="-1.5" width="1" height="3"/>
+    </g>
   </g>
 </svg>
