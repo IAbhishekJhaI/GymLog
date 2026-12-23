@@ -287,7 +287,7 @@ export default function App() {
           </span>
           <div className="min-w-0">
             <h1 className="text-base font-extrabold tracking-tight text-white leading-none">
-              MuscleLog
+              GymLog
             </h1>
             <p className="text-[10px] font-medium text-slate-400 mt-0.5">
               {trainedThisWeekCount}/{MUSCLES.length} muscles hit (7d)

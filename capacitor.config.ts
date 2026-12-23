@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.personal.musclelog',
-  appName: 'MuscleLog',
+  appName: 'GymLog',
   webDir: 'dist',
   android: {
     backgroundColor: '#0B0F17',

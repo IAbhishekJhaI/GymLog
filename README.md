@@ -1,4 +1,4 @@
-# MuscleLog
+# GymLog
 
 Personal offline-first Android workout tracker built with **React + TypeScript + Vite + Three.js + Tailwind CSS + Capacitor**.
 

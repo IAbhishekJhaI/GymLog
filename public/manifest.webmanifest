@@ -1,6 +1,6 @@
 {
-  "name": "MuscleLog",
-  "short_name": "MuscleLog",
+  "name": "GymLog",
+  "short_name": "GymLog",
   "description": "Personal muscle-mapped workout tracker",
   "start_url": ".",
   "display": "standalone",
