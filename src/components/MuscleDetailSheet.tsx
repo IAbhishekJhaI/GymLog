@@ -8,20 +8,15 @@ interface MuscleDetailSheetProps {
   muscleId: MuscleId;
   recency: MuscleRecency;
   exercises: Exercise[];
-  logs: WorkoutLog[];
+  latestLogByExerciseId: Map<string, WorkoutLog>;
   onClose: () => void;
   onAddExercise: (primaryMuscle: MuscleId) => void;
   onEditExercise: (exercise: Exercise) => void;
   onLogExercise: (exercise: Exercise) => void;
 }
 
-function getLatestLogSummary(exerciseId: string, logs: WorkoutLog[]): string | null {
-  const matching = logs
-    .filter((l) => l.exerciseId === exerciseId && l.sets.length > 0)
-    .sort((a, b) => (b.date !== a.date ? b.date.localeCompare(a.date) : b.createdAt.localeCompare(a.createdAt)));
-
-  if (matching.length === 0) return null;
-  const latest = matching[0];
+function formatLatestLogSummary(latest: WorkoutLog | undefined): string | null {
+  if (!latest || latest.sets.length === 0) return null;
   const topSet = latest.sets.reduce(
     (best, cur) => (cur.weightKg > best.weightKg || (cur.weightKg === best.weightKg && cur.reps > best.reps) ? cur : best),
     latest.sets[0]
@@ -34,7 +29,7 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
   muscleId,
   recency,
   exercises,
-  logs,
+  latestLogByExerciseId,
   onClose,
   onAddExercise,
   onEditExercise,
@@ -120,7 +115,7 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
             ) : (
               <div className="space-y-2.5">
                 {primaryExercises.map((ex) => {
-                  const summary = getLatestLogSummary(ex.id, logs);
+                  const summary = formatLatestLogSummary(latestLogByExerciseId.get(ex.id));
                   return (
                     <div
                       key={ex.id}
@@ -169,7 +164,7 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
               </h3>
               <div className="space-y-2">
                 {secondaryExercises.map((ex) => {
-                  const summary = getLatestLogSummary(ex.id, logs);
+                  const summary = formatLatestLogSummary(latestLogByExerciseId.get(ex.id));
                   return (
                     <div
                       key={ex.id}

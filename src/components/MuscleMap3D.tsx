@@ -44,17 +44,21 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
   const [hoveredMuscle, setHoveredMuscle] = useState<MuscleId | null>(null);
 
-  // Refs for live props inside Three.js event & render loops
+  // Refs for live props inside Three.js event & on-demand render callbacks
   const recencyRef = useRef(recencyByMuscle);
   const selectedRef = useRef(selectedMuscle);
   const hoveredRef = useRef<MuscleId | null>(null);
   const activeRef = useRef(active);
   const onSelectRef = useRef(onSelectMuscle);
   const muscleMeshesRef = useRef<MuscleMeshEntry[]>([]);
+  const raycastTargetsRef = useRef<THREE.Mesh[]>([]);
   const camGoalRef = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const applyMaterialsRef = useRef<() => void>(() => {});
+  const scheduleRenderRef = useRef<() => void>(() => {});
 
   recencyRef.current = recencyByMuscle;
   selectedRef.current = selectedMuscle;
@@ -66,6 +70,13 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
     applyMaterialsRef.current();
   }, [recencyByMuscle, selectedMuscle]);
 
+  // Wake up renderer when becoming active again
+  useEffect(() => {
+    if (active) {
+      scheduleRenderRef.current();
+    }
+  }, [active]);
+
   // Trigger smooth spherical camera orbit whenever preset or request nonce changes
   useEffect(() => {
     const cfg = CAMERA_PRESETS[cameraPreset];
@@ -74,11 +85,15 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
       pos: new THREE.Vector3(...cfg.pos),
       target: new THREE.Vector3(...cfg.target),
     };
+    scheduleRenderRef.current();
   }, [cameraPreset, cameraRequestNonce]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    setLoading(true);
+    setLoadError(null);
 
     const scene = new THREE.Scene();
 
@@ -88,11 +103,19 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.05, 40);
     camera.position.set(...CAMERA_PRESETS.full.pos);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setLoading(false);
+      setLoadError('WebGL is unavailable on this device.');
+      return;
+    }
+
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -155,6 +178,103 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
     ring.position.y = 0.002;
     scene.add(ring);
 
+    let disposed = false;
+    let loadedRoot: THREE.Object3D | null = null;
+    let rafId = 0;
+    let isInteracting = false;
+
+    // On-demand render scheduler: 0 GPU work when idle, full FPS while orbiting/damping/gliding
+    const curSph = new THREE.Spherical();
+    const goalSph = new THREE.Spherical();
+    const tmpOffset = new THREE.Vector3();
+
+    const renderFrame = () => {
+      rafId = 0;
+      if (disposed || !activeRef.current || document.hidden) return;
+
+      let keepGoing = false;
+
+      const goal = camGoalRef.current;
+      if (goal) {
+        controls.target.lerp(goal.target, 0.16);
+        tmpOffset.copy(camera.position).sub(controls.target);
+        curSph.setFromVector3(tmpOffset);
+        tmpOffset.copy(goal.pos).sub(goal.target);
+        goalSph.setFromVector3(tmpOffset);
+
+        let dTheta = goalSph.theta - curSph.theta;
+        while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+        while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+
+        curSph.theta += dTheta * 0.16;
+        curSph.phi += (goalSph.phi - curSph.phi) * 0.16;
+        curSph.radius += (goalSph.radius - curSph.radius) * 0.16;
+
+        tmpOffset.setFromSpherical(curSph);
+        camera.position.copy(controls.target).add(tmpOffset);
+
+        if (
+          Math.abs(dTheta) < 0.008 &&
+          Math.abs(goalSph.phi - curSph.phi) < 0.008 &&
+          Math.abs(goalSph.radius - curSph.radius) < 0.01 &&
+          controls.target.distanceTo(goal.target) < 0.008
+        ) {
+          camera.position.copy(goal.pos);
+          controls.target.copy(goal.target);
+          camGoalRef.current = null;
+        } else {
+          keepGoing = true;
+        }
+      }
+
+      const moved = controls.update();
+      if (moved || isInteracting) {
+        keepGoing = true;
+      }
+
+      renderer.render(scene, camera);
+
+      if (keepGoing) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const scheduleRender = () => {
+      if (disposed || !activeRef.current || document.hidden) return;
+      if (rafId === 0) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+    scheduleRenderRef.current = scheduleRender;
+
+    const onControlsStart = () => {
+      isInteracting = true;
+      scheduleRender();
+    };
+    const onControlsChange = () => {
+      scheduleRender();
+    };
+    const onControlsEnd = () => {
+      isInteracting = false;
+      scheduleRender();
+    };
+
+    controls.addEventListener('start', onControlsStart);
+    controls.addEventListener('change', onControlsChange);
+    controls.addEventListener('end', onControlsEnd);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        scheduleRender();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     const applyMaterials = () => {
       const recMap = recencyRef.current;
       const sel = selectedRef.current;
@@ -175,72 +295,79 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
           entry.mat.emissiveIntensity = 0;
         }
       }
+      scheduleRender();
     };
     applyMaterialsRef.current = applyMaterials;
 
-    let disposed = false;
-    let loadedRoot: THREE.Object3D | null = null;
-
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    loader.load('./muscle-body.glb', (gltf) => {
-      if (disposed) return;
-      loadedRoot = gltf.scene;
-      const entries: MuscleMeshEntry[] = [];
+    loader.load(
+      './muscle-body.glb',
+      (gltf) => {
+        if (disposed) return;
+        loadedRoot = gltf.scene;
+        const entries: MuscleMeshEntry[] = [];
 
-      loadedRoot.traverse((obj) => {
-        if (!(obj instanceof THREE.Mesh)) return;
-        if (obj.name.startsWith('muscle_')) {
-          const id = obj.name.replace('muscle_', '') as MuscleId;
-          if (id in MUSCLE_MAP) {
-            const mat = new THREE.MeshStandardMaterial({
-              color: RECENCY_STYLES.untrained.hex,
-              roughness: 0.44,
-              metalness: 0.08,
-            });
-            obj.material = mat;
-            obj.userData.muscleId = id;
-            entries.push({ id, mesh: obj, mat });
-            return;
+        loadedRoot.traverse((obj) => {
+          if (!(obj instanceof THREE.Mesh)) return;
+          if (obj.name.startsWith('muscle_')) {
+            const id = obj.name.replace('muscle_', '') as MuscleId;
+            if (id in MUSCLE_MAP) {
+              const mat = new THREE.MeshStandardMaterial({
+                color: RECENCY_STYLES.untrained.hex,
+                roughness: 0.44,
+                metalness: 0.08,
+              });
+              obj.material = mat;
+              obj.userData.muscleId = id;
+              entries.push({ id, mesh: obj, mat });
+              return;
+            }
           }
-        }
 
-        // Neutral sculpted mannequin head, skeleton & tissue
-        const baseColor =
-          obj.name === 'body_head'
-            ? 0x263449
-            : obj.name === 'body_skeleton'
-            ? 0x2a364b
-            : 0x1b2436;
-        obj.material = new THREE.MeshStandardMaterial({
-          color: baseColor,
-          roughness: obj.name === 'body_head' ? 0.44 : 0.62,
-          metalness: 0.14,
+          // Neutral sculpted mannequin head, skeleton & tissue
+          const baseColor =
+            obj.name === 'body_head'
+              ? 0x263449
+              : obj.name === 'body_skeleton'
+              ? 0x2a364b
+              : 0x1b2436;
+          obj.material = new THREE.MeshStandardMaterial({
+            color: baseColor,
+            roughness: obj.name === 'body_head' ? 0.44 : 0.62,
+            metalness: 0.14,
+          });
         });
-      });
 
-      muscleMeshesRef.current = entries;
-      scene.add(loadedRoot);
-      applyMaterials();
-      setLoading(false);
-    });
+        muscleMeshesRef.current = entries;
+        raycastTargetsRef.current = entries.map((e) => e.mesh);
+        scene.add(loadedRoot);
+        applyMaterials();
+        setLoading(false);
+        setLoadError(null);
+      },
+      undefined,
+      () => {
+        if (disposed) return;
+        setLoading(false);
+        setLoadError('Could not load 3D anatomy model.');
+      }
+    );
 
-    // Raycasting for tap & desktop hover
+    // Raycasting for tap & desktop hover (uses cached mesh list)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
 
     const pickMuscle = (clientX: number, clientY: number): MuscleId | null => {
+      if (raycastTargetsRef.current.length === 0) return null;
       const rect = renderer.domElement.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return null;
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      const hits = raycaster.intersectObjects(
-        muscleMeshesRef.current.map((e) => e.mesh),
-        false
-      );
+      const hits = raycaster.intersectObjects(raycastTargetsRef.current, false);
       if (hits.length > 0) {
         return (hits[0].object.userData.muscleId as MuscleId) ?? null;
       }
@@ -253,7 +380,7 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || e.buttons !== 0) return;
       const hit = pickMuscle(e.clientX, e.clientY);
       if (hit !== hoveredRef.current) {
         hoveredRef.current = hit;
@@ -284,59 +411,21 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
+        scheduleRender();
       }
     });
     resizeObserver.observe(container);
 
-    // Smooth spherical camera glide + render loop
-    const curSph = new THREE.Spherical();
-    const goalSph = new THREE.Spherical();
-    const tmpOffset = new THREE.Vector3();
-    let rafId = 0;
-
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      if (!activeRef.current) return;
-
-      const goal = camGoalRef.current;
-      if (goal) {
-        controls.target.lerp(goal.target, 0.16);
-        tmpOffset.copy(camera.position).sub(controls.target);
-        curSph.setFromVector3(tmpOffset);
-        tmpOffset.copy(goal.pos).sub(goal.target);
-        goalSph.setFromVector3(tmpOffset);
-
-        let dTheta = goalSph.theta - curSph.theta;
-        while (dTheta > Math.PI) dTheta -= Math.PI * 2;
-        while (dTheta < -Math.PI) dTheta += Math.PI * 2;
-
-        curSph.theta += dTheta * 0.16;
-        curSph.phi += (goalSph.phi - curSph.phi) * 0.16;
-        curSph.radius += (goalSph.radius - curSph.radius) * 0.16;
-
-        tmpOffset.setFromSpherical(curSph);
-        camera.position.copy(controls.target).add(tmpOffset);
-
-        if (
-          Math.abs(dTheta) < 0.008 &&
-          Math.abs(goalSph.phi - curSph.phi) < 0.008 &&
-          Math.abs(goalSph.radius - curSph.radius) < 0.01 &&
-          controls.target.distanceTo(goal.target) < 0.008
-        ) {
-          camera.position.copy(goal.pos);
-          controls.target.copy(goal.target);
-          camGoalRef.current = null;
-        }
-      }
-
-      controls.update();
-      renderer.render(scene, camera);
-    };
-    animate();
+    // Render initial pedestal frame
+    scheduleRender();
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(rafId);
+      if (rafId !== 0) cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      controls.removeEventListener('start', onControlsStart);
+      controls.removeEventListener('change', onControlsChange);
+      controls.removeEventListener('end', onControlsEnd);
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
@@ -360,8 +449,10 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
         container.removeChild(renderer.domElement);
       }
       muscleMeshesRef.current = [];
+      raycastTargetsRef.current = [];
+      scheduleRenderRef.current = () => {};
     };
-  }, []);
+  }, [retryNonce]);
 
   const badgeMuscleId = hoveredMuscle ?? selectedMuscle;
   const badgeInfo = badgeMuscleId ? MUSCLE_MAP[badgeMuscleId] : null;
@@ -385,6 +476,23 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090B]/85 backdrop-blur-sm">
           <div className="w-7 h-7 rounded-full border-2 border-lime-400 border-t-transparent animate-spin" />
           <p className="text-xs font-medium text-zinc-300 mt-2.5">Loading 3D anatomy...</p>
+        </div>
+      )}
+
+      {/* Error fallback if GLB or WebGL fails */}
+      {loadError && !loading && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090B]/92 px-6 text-center">
+          <p className="text-sm font-semibold text-white">{loadError}</p>
+          <p className="text-xs text-zinc-400 mt-1">
+            You can still pick any muscle from the cards below.
+          </p>
+          <button
+            type="button"
+            onClick={() => setRetryNonce((n) => n + 1)}
+            className="mt-4 px-4 py-2 rounded-xl bg-lime-400 text-zinc-950 font-bold text-xs active:scale-95"
+          >
+            Retry 3D View
+          </button>
         </div>
       )}
     </div>

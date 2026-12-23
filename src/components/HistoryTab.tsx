@@ -69,7 +69,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
 
   if (sortedLogs.length === 0) {
     return (
-      <div className="px-4 pt-6 pb-24">
+      <div className="px-4 pt-6 pb-32">
         <div className="rounded-3xl border border-dashed border-zinc-800 bg-[#141417]/70 px-6 py-14 text-center">
           <History className="w-8 h-8 text-zinc-500 mx-auto mb-3" />
           <p className="text-base font-semibold text-white">No workouts logged yet</p>
@@ -82,7 +82,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
   }
 
   return (
-    <div className="px-4 pt-3 pb-24 space-y-4">
+    <div className="px-4 pt-3 pb-32 space-y-4">
       {/* Mode switcher */}
       <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#141417] border border-zinc-800">
         <button

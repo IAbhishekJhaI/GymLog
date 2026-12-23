@@ -6,7 +6,7 @@ import { formatDisplayDate } from '../utils/recency';
 
 interface ExercisesTabProps {
   exercises: Exercise[];
-  logs: WorkoutLog[];
+  latestLogByExerciseId: Map<string, WorkoutLog>;
   onAddExercise: (primaryMuscle?: MuscleId) => void;
   onEditExercise: (exercise: Exercise) => void;
   onLogExercise: (exercise: Exercise) => void;
@@ -14,28 +14,13 @@ interface ExercisesTabProps {
 
 export const ExercisesTab: React.FC<ExercisesTabProps> = ({
   exercises,
-  logs,
+  latestLogByExerciseId,
   onAddExercise,
   onEditExercise,
   onLogExercise,
 }) => {
   const [query, setQuery] = useState('');
   const [filterMuscle, setFilterMuscle] = useState<MuscleId | 'all'>('all');
-
-  const latestByExercise = useMemo(() => {
-    const map = new Map<string, WorkoutLog>();
-    for (const log of logs) {
-      const existing = map.get(log.exerciseId);
-      if (
-        !existing ||
-        log.date > existing.date ||
-        (log.date === existing.date && log.createdAt > existing.createdAt)
-      ) {
-        map.set(log.exerciseId, log);
-      }
-    }
-    return map;
-  }, [logs]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -61,7 +46,7 @@ export const ExercisesTab: React.FC<ExercisesTabProps> = ({
   }, [exercises, filterMuscle, query]);
 
   return (
-    <div className="px-4 pt-3 pb-24 space-y-4">
+    <div className="px-4 pt-3 pb-32 space-y-4">
       {/* Top action & search */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
@@ -144,7 +129,7 @@ export const ExercisesTab: React.FC<ExercisesTabProps> = ({
       ) : (
         <div className="space-y-2.5">
           {filtered.map((ex) => {
-            const latest = latestByExercise.get(ex.id);
+            const latest = latestLogByExerciseId.get(ex.id);
             const topSet = latest?.sets.reduce(
               (best, cur) =>
                 cur.weightKg > best.weightKg ||

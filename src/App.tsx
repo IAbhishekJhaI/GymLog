@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dumbbell, History, Sparkles, User } from 'lucide-react';
 import { ExerciseModal } from './components/ExerciseModal';
 import { ExercisesTab } from './components/ExercisesTab';
@@ -22,16 +22,6 @@ import type {
 import { computeMuscleRecency } from './utils/recency';
 
 type Tab = 'map' | 'exercises' | 'history';
-
-const CAMERA_BUTTONS: Array<{ id: CameraPreset; label: string }> = [
-  { id: 'full', label: '3/4' },
-  { id: 'front', label: 'Front' },
-  { id: 'side', label: 'Side' },
-  { id: 'back', label: 'Back' },
-  { id: 'upper', label: 'Upper' },
-  { id: 'arms', label: 'Arms' },
-  { id: 'legs', label: 'Legs' },
-];
 
 export default function App() {
   const [data, setData] = useState<AppData>({ exercises: [], logs: [] });
@@ -59,6 +49,70 @@ export default function App() {
   }>({ open: false, exercise: null });
 
   const [toast, setToast] = useState<string | null>(null);
+
+  // Sync open overlays & secondary tabs with browser history so Android back gesture dismisses layers
+  const historyDepthRef = useRef(0);
+  const ignoringPopCountRef = useRef(0);
+  const uiStateRef = useRef({
+    logOpen: false,
+    exerciseOpen: false,
+    quickLogOpen: false,
+    selectedMuscle: null as MuscleId | null,
+    activeTab: 'map' as Tab,
+  });
+  uiStateRef.current = {
+    logOpen: logModal.open,
+    exerciseOpen: exerciseModal.open,
+    quickLogOpen,
+    selectedMuscle,
+    activeTab,
+  };
+
+  const overlayDepth =
+    (activeTab !== 'map' ? 1 : 0) +
+    (selectedMuscle ? 1 : 0) +
+    (quickLogOpen ? 1 : 0) +
+    (exerciseModal.open ? 1 : 0) +
+    (logModal.open ? 1 : 0);
+
+  useEffect(() => {
+    const curDepth = historyDepthRef.current;
+    if (overlayDepth > curDepth) {
+      for (let i = curDepth + 1; i <= overlayDepth; i++) {
+        window.history.pushState({ gymlogDepth: i }, '');
+      }
+      historyDepthRef.current = overlayDepth;
+    } else if (overlayDepth < curDepth) {
+      const delta = curDepth - overlayDepth;
+      historyDepthRef.current = overlayDepth;
+      ignoringPopCountRef.current += 1;
+      window.history.go(-delta);
+    }
+  }, [overlayDepth]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (ignoringPopCountRef.current > 0) {
+        ignoringPopCountRef.current -= 1;
+        return;
+      }
+      historyDepthRef.current = Math.max(0, historyDepthRef.current - 1);
+      const st = uiStateRef.current;
+      if (st.logOpen) {
+        setLogModal({ open: false, exercise: null });
+      } else if (st.exerciseOpen) {
+        setExerciseModal({ open: false });
+      } else if (st.quickLogOpen) {
+        setQuickLogOpen(false);
+      } else if (st.selectedMuscle) {
+        setSelectedMuscle(null);
+      } else if (st.activeTab !== 'map') {
+        setActiveTab('map');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -103,6 +157,22 @@ export default function App() {
     }
     return counts;
   }, [data.exercises]);
+
+  const latestLogByExerciseId = useMemo(() => {
+    const map = new Map<string, WorkoutLog>();
+    for (const log of data.logs) {
+      if (log.sets.length === 0) continue;
+      const existing = map.get(log.exerciseId);
+      if (
+        !existing ||
+        log.date > existing.date ||
+        (log.date === existing.date && log.createdAt > existing.createdAt)
+      ) {
+        map.set(log.exerciseId, log);
+      }
+    }
+    return map;
+  }, [data.logs]);
 
   const handleSaveExercise = (payload: {
     id?: string;
@@ -278,6 +348,8 @@ export default function App() {
     return MUSCLES.filter((m) => m.group === selectedGroupFilter);
   }, [selectedGroupFilter]);
 
+  const hasOpenModal = quickLogOpen || logModal.open || exerciseModal.open;
+
   return (
     <div className="min-h-full flex flex-col bg-[#09090B] text-zinc-50 max-w-lg mx-auto relative">
       {/* Top App Bar */}
@@ -293,39 +365,12 @@ export default function App() {
             </p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setQuickLogOpen(true)}
-          className="px-3 py-2 rounded-2xl bg-lime-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-lime-400/20 active:scale-95 shrink-0"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          Quick Log
-        </button>
       </header>
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
-        {/* Keep 3D map mounted (paused when hidden) so tab switching stays instant with zero WebGL reload */}
-        <div className={activeTab === 'map' ? 'px-4 pt-3 pb-24 space-y-3' : 'hidden'}>
-          {/* Camera angle & zoom preset strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[#141417] border border-zinc-800">
-            {CAMERA_BUTTONS.map((btn) => (
-              <button
-                key={btn.id}
-                type="button"
-                onClick={() => focusCamera(btn.id)}
-                className={`flex-1 min-w-[48px] py-1.5 px-2 rounded-xl text-[11px] font-bold transition-colors shrink-0 ${
-                  cameraPreset === btn.id
-                    ? 'bg-lime-400 text-zinc-950'
-                    : 'text-zinc-400 active:bg-zinc-800'
-                }`}
-              >
-                {btn.label}
-              </button>
-            ))}
-          </div>
-
+        {/* Keep 3D map mounted (paused when hidden or covered by modal) so tab switching stays instant */}
+        <div className={activeTab === 'map' ? 'px-4 pt-3 pb-32 space-y-3' : 'hidden'}>
           {/* Interactive 3D Anatomical Body Card */}
           <div className="rounded-3xl bg-[#141417]/90 border border-zinc-800/90 p-2">
             <MuscleMap3D
@@ -333,7 +378,7 @@ export default function App() {
               cameraRequestNonce={cameraRequestNonce}
               selectedMuscle={selectedMuscle}
               recencyByMuscle={recencyByMuscle}
-              active={activeTab === 'map'}
+              active={activeTab === 'map' && !hasOpenModal}
               onSelectMuscle={(id) => setSelectedMuscle(id)}
             />
 
@@ -413,7 +458,7 @@ export default function App() {
         {activeTab === 'exercises' && (
           <ExercisesTab
             exercises={data.exercises}
-            logs={data.logs}
+            latestLogByExerciseId={latestLogByExerciseId}
             onAddExercise={(primaryMuscle) =>
               setExerciseModal({ open: true, initialPrimary: primaryMuscle, editing: null })
             }
@@ -436,6 +481,22 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* Thumb-Zone Quick Log Floating Action Button */}
+      {!selectedMuscle && !hasOpenModal && (
+        <div className="fixed bottom-[82px] left-0 right-0 z-30 flex justify-center pointer-events-none">
+          <div className="w-full max-w-lg px-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setQuickLogOpen(true)}
+              className="pointer-events-auto px-4 py-3 rounded-2xl bg-lime-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-lime-400/25 active:scale-95 transition-transform"
+            >
+              <Sparkles className="w-4 h-4" />
+              Quick Log
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Bottom Navigation Bar */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
@@ -481,6 +542,7 @@ export default function App() {
       {quickLogOpen && (
         <QuickLogModal
           existingExercises={data.exercises}
+          latestLogByExerciseId={latestLogByExerciseId}
           onSaveQuickLog={handleSaveQuickLog}
           onClose={() => setQuickLogOpen(false)}
         />
@@ -492,7 +554,7 @@ export default function App() {
           muscleId={selectedMuscle}
           recency={recencyByMuscle[selectedMuscle]}
           exercises={data.exercises}
-          logs={data.logs}
+          latestLogByExerciseId={latestLogByExerciseId}
           onClose={() => setSelectedMuscle(null)}
           onAddExercise={(primaryMuscle) =>
             setExerciseModal({ open: true, initialPrimary: primaryMuscle, editing: null })
@@ -522,6 +584,9 @@ export default function App() {
         <LogWorkoutModal
           exercise={logModal.exercise}
           editingLog={logModal.editingLog}
+          previousLog={
+            logModal.editingLog ? null : latestLogByExerciseId.get(logModal.exercise.id) ?? null
+          }
           onSave={handleSaveLog}
           onDelete={handleDeleteLog}
           onClose={() => setLogModal({ open: false, exercise: null })}
@@ -533,7 +598,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-lime-400 text-zinc-950 font-bold text-xs shadow-lg shadow-lime-400/25 whitespace-nowrap"
+          className="fixed bottom-36 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-lime-400 text-zinc-950 font-bold text-xs shadow-lg shadow-lime-400/25 whitespace-nowrap"
         >
           {toast}
         </div>

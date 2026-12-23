@@ -3,7 +3,8 @@ import { Calendar, Check, ChevronDown, ChevronUp, Plus, Sparkles, Trash2, X } fr
 import { detectExerciseMuscles, searchExerciseSuggestions } from '../data/exerciseMatcher';
 import { MUSCLE_GROUPS, MUSCLE_MAP, MUSCLES } from '../data/muscles';
 import { createId, getTodayDateString } from '../data/storage';
-import type { Exercise, MuscleId, WorkoutSet } from '../types';
+import type { Exercise, MuscleId, WorkoutLog, WorkoutSet } from '../types';
+import { formatDisplayDate } from '../utils/recency';
 
 interface DraftSet {
   id: string;
@@ -13,6 +14,7 @@ interface DraftSet {
 
 interface QuickLogModalProps {
   existingExercises: Exercise[];
+  latestLogByExerciseId: Map<string, WorkoutLog>;
   onSaveQuickLog: (payload: {
     exerciseName: string;
     existingExerciseId?: string;
@@ -27,6 +29,7 @@ interface QuickLogModalProps {
 
 export const QuickLogModal: React.FC<QuickLogModalProps> = ({
   existingExercises,
+  latestLogByExerciseId,
   onSaveQuickLog,
   onClose,
 }) => {
@@ -49,6 +52,8 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
     if (!clean) return null;
     return existingExercises.find((e) => e.name.trim().toLowerCase() === clean) ?? null;
   }, [name, existingExercises]);
+
+  const previousLog = matchedExisting ? latestLogByExerciseId.get(matchedExisting.id) ?? null : null;
 
   // Run automatic muscle detection
   const autoDetected = useMemo(() => {
@@ -389,6 +394,31 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
             />
           </div>
 
+          {/* Previous session reference (when logging a saved exercise) */}
+          {previousLog && previousLog.sets.length > 0 && (
+            <div className="rounded-2xl bg-[#1C1C21]/75 border border-zinc-800 px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                  Last Session
+                </span>
+                <span className="text-[11px] font-medium text-zinc-400">
+                  {formatDisplayDate(previousLog.date)}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {previousLog.sets.map((ps, i) => (
+                  <span
+                    key={ps.id}
+                    className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200"
+                  >
+                    <span className="text-zinc-500 mr-1">#{i + 1}</span>
+                    {ps.weightKg > 0 ? `${ps.weightKg} kg` : 'BW'} × {ps.reps}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Sets Table */}
           <div className="min-w-0">
             <div className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 px-0.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -399,46 +429,55 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              {sets.map((s, idx) => (
-                <div
-                  key={s.id}
-                  className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 items-center"
-                >
-                  <div className="h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-xs font-bold text-zinc-400">
-                    #{idx + 1}
-                  </div>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    min="0"
-                    value={s.weightKg}
-                    onChange={(e) => updateSet(s.id, 'weightKg', e.target.value)}
-                    placeholder="0 (BW)"
-                    aria-label={`Quick log set ${idx + 1} weight in kg`}
-                    className="h-11 min-w-0 w-full rounded-xl bg-[#1C1C21] border border-zinc-700 px-3 text-base font-semibold text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
-                  />
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min="1"
-                    value={s.reps}
-                    onChange={(e) => updateSet(s.id, 'reps', e.target.value)}
-                    placeholder="Reps"
-                    aria-label={`Quick log set ${idx + 1} reps`}
-                    className="h-11 min-w-0 w-full rounded-xl bg-[#1C1C21] border border-zinc-700 px-3 text-base font-semibold text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeSet(s.id)}
-                    disabled={sets.length === 1}
-                    aria-label={`Remove set ${idx + 1}`}
-                    className="h-11 w-9 rounded-xl flex items-center justify-center text-zinc-400 disabled:opacity-30 active:bg-zinc-800"
+              {sets.map((s, idx) => {
+                const prevSet = previousLog?.sets[idx];
+                return (
+                  <div
+                    key={s.id}
+                    className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 items-center"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
+                    <div className="h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-xs font-bold text-zinc-400">
+                      #{idx + 1}
+                    </div>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      min="0"
+                      value={s.weightKg}
+                      onChange={(e) => updateSet(s.id, 'weightKg', e.target.value)}
+                      placeholder={
+                        prevSet
+                          ? prevSet.weightKg > 0
+                            ? `${prevSet.weightKg}`
+                            : '0 (BW)'
+                          : '0 (BW)'
+                      }
+                      aria-label={`Quick log set ${idx + 1} weight in kg`}
+                      className="h-11 min-w-0 w-full rounded-xl bg-[#1C1C21] border border-zinc-700 px-3 text-base font-semibold text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
+                    />
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      value={s.reps}
+                      onChange={(e) => updateSet(s.id, 'reps', e.target.value)}
+                      placeholder={prevSet ? `${prevSet.reps}` : 'Reps'}
+                      aria-label={`Quick log set ${idx + 1} reps`}
+                      className="h-11 min-w-0 w-full rounded-xl bg-[#1C1C21] border border-zinc-700 px-3 text-base font-semibold text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeSet(s.id)}
+                      disabled={sets.length === 1}
+                      aria-label={`Remove set ${idx + 1}`}
+                      className="h-11 w-9 rounded-xl flex items-center justify-center text-zinc-400 disabled:opacity-30 active:bg-zinc-800"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
 
             <button
