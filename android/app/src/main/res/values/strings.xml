@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MuscleLog</string>
+    <string name="title_activity_main">MuscleLog</string>
+    <string name="package_name">com.personal.musclelog</string>
+    <string name="custom_url_scheme">com.personal.musclelog</string>
+</resources>
