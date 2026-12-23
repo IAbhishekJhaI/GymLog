@@ -4,8 +4,8 @@
   "description": "Personal muscle-mapped workout tracker",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0B0F17",
-  "theme_color": "#0B0F17",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
   "orientation": "portrait",
   "icons": [
     {

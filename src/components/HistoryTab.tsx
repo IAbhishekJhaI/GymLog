@@ -70,10 +70,10 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
   if (sortedLogs.length === 0) {
     return (
       <div className="px-4 pt-6 pb-24">
-        <div className="rounded-3xl border border-dashed border-slate-800 bg-[#121826]/60 px-6 py-14 text-center">
-          <History className="w-8 h-8 text-slate-500 mx-auto mb-3" />
+        <div className="rounded-3xl border border-dashed border-zinc-800 bg-[#141417]/70 px-6 py-14 text-center">
+          <History className="w-8 h-8 text-zinc-500 mx-auto mb-3" />
           <p className="text-base font-semibold text-white">No workouts logged yet</p>
-          <p className="text-xs text-slate-400 mt-1.5 max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs text-zinc-400 mt-1.5 max-w-xs mx-auto leading-relaxed">
             Tap any muscle on the Body Map, add your exercise, and log your sets, reps, and weights in kg.
           </p>
         </div>
@@ -84,12 +84,12 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
   return (
     <div className="px-4 pt-3 pb-24 space-y-4">
       {/* Mode switcher */}
-      <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#121826] border border-slate-800">
+      <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#141417] border border-zinc-800">
         <button
           type="button"
           onClick={() => setMode('date')}
           className={`py-2 rounded-xl text-xs font-bold transition-colors ${
-            mode === 'date' ? 'bg-slate-800 text-white shadow' : 'text-slate-400'
+            mode === 'date' ? 'bg-lime-400 text-zinc-950 shadow' : 'text-zinc-400'
           }`}
         >
           By Date
@@ -98,7 +98,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
           type="button"
           onClick={() => setMode('exercise')}
           className={`py-2 rounded-xl text-xs font-bold transition-colors ${
-            mode === 'exercise' ? 'bg-slate-800 text-white shadow' : 'text-slate-400'
+            mode === 'exercise' ? 'bg-lime-400 text-zinc-950 shadow' : 'text-zinc-400'
           }`}
         >
           By Exercise
@@ -110,8 +110,8 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
           {groupedByDate.map((group) => (
             <div key={group.date} className="space-y-2.5">
               <div className="flex items-center gap-2 px-1">
-                <CalendarDays className="w-3.5 h-3.5 text-emerald-400" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                <CalendarDays className="w-3.5 h-3.5 text-lime-400" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
                   {formatDisplayDate(group.date)}
                 </h3>
               </div>
@@ -122,19 +122,19 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                 return (
                   <div
                     key={log.id}
-                    className="rounded-2xl bg-[#121826] border border-slate-800/90 p-4"
+                    className="rounded-2xl bg-[#141417] border border-zinc-800/90 p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="font-semibold text-white text-sm truncate">{ex.name}</p>
                         <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-lime-400/15 text-lime-300">
                             {MUSCLE_MAP[ex.primaryMuscle].name}
                           </span>
                           {ex.secondaryMuscles.map((m) => (
                             <span
                               key={m}
-                              className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-400"
+                              className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400"
                             >
                               {MUSCLE_MAP[m].name}
                             </span>
@@ -145,7 +145,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                         type="button"
                         onClick={() => onEditLog(log, ex)}
                         aria-label={`Edit log for ${ex.name}`}
-                        className="p-2 rounded-xl bg-slate-800/90 text-slate-300 shrink-0 active:scale-95"
+                        className="p-2 rounded-xl bg-zinc-800/90 text-zinc-300 shrink-0 active:scale-95"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -155,16 +155,16 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                       {log.sets.map((s, idx) => (
                         <div
                           key={s.id}
-                          className="px-2.5 py-1.5 rounded-xl bg-[#1A2234] border border-slate-700/60 text-xs font-semibold text-slate-100"
+                          className="px-2.5 py-1.5 rounded-xl bg-[#1C1C21] border border-zinc-800 text-xs font-semibold text-zinc-100"
                         >
-                          <span className="text-slate-500 mr-1">#{idx + 1}</span>
+                          <span className="text-zinc-500 mr-1">#{idx + 1}</span>
                           {s.weightKg > 0 ? `${s.weightKg} kg` : 'BW'} × {s.reps}
                         </div>
                       ))}
                     </div>
 
                     {log.notes && (
-                      <p className="text-xs text-slate-400 mt-2.5 italic">“{log.notes}”</p>
+                      <p className="text-xs text-zinc-400 mt-2.5 italic">“{log.notes}”</p>
                     )}
                   </div>
                 );
@@ -185,8 +185,8 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                   onClick={() => setSelectedExerciseId(ex.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 border transition-colors ${
                     active
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                      : 'bg-[#121826] text-slate-300 border-slate-800'
+                      ? 'bg-lime-400 text-zinc-950 border-lime-400'
+                      : 'bg-[#141417] text-zinc-300 border-zinc-800'
                   }`}
                 >
                   {ex.name}
@@ -203,14 +203,14 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                 return (
                   <div
                     key={log.id}
-                    className="rounded-2xl bg-[#121826] border border-slate-800/90 p-4"
+                    className="rounded-2xl bg-[#141417] border border-zinc-800/90 p-4"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs font-bold text-emerald-400">
+                        <p className="text-xs font-bold text-lime-400">
                           {formatDisplayDate(log.date)}
                         </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-zinc-400 mt-0.5">
                           {log.sets.length} {log.sets.length === 1 ? 'set' : 'sets'}
                           {totalVolume > 0 ? ` · ${Math.round(totalVolume)} kg total volume` : ''}
                         </p>
@@ -219,7 +219,7 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                         type="button"
                         onClick={() => onEditLog(log, ex)}
                         aria-label="Edit workout log"
-                        className="p-2 rounded-xl bg-slate-800/90 text-slate-300 active:scale-95"
+                        className="p-2 rounded-xl bg-zinc-800/90 text-zinc-300 active:scale-95"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -229,16 +229,16 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                       {log.sets.map((s, idx) => (
                         <div
                           key={s.id}
-                          className="px-2.5 py-1.5 rounded-xl bg-[#1A2234] border border-slate-700/60 text-xs font-semibold text-slate-100"
+                          className="px-2.5 py-1.5 rounded-xl bg-[#1C1C21] border border-zinc-800 text-xs font-semibold text-zinc-100"
                         >
-                          <span className="text-slate-500 mr-1">#{idx + 1}</span>
+                          <span className="text-zinc-500 mr-1">#{idx + 1}</span>
                           {s.weightKg > 0 ? `${s.weightKg} kg` : 'BW'} × {s.reps}
                         </div>
                       ))}
                     </div>
 
                     {log.notes && (
-                      <p className="text-xs text-slate-400 mt-2.5 italic">“{log.notes}”</p>
+                      <p className="text-xs text-zinc-400 mt-2.5 italic">“{log.notes}”</p>
                     )}
                   </div>
                 );

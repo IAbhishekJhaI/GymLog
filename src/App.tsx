@@ -278,18 +278,18 @@ export default function App() {
   }, [selectedGroupFilter]);
 
   return (
-    <div className="min-h-full flex flex-col bg-[#0B0F17] text-[#F3F6FC] max-w-lg mx-auto relative">
+    <div className="min-h-full flex flex-col bg-[#09090B] text-zinc-50 max-w-lg mx-auto relative">
       {/* Top App Bar */}
-      <header className="sticky top-0 z-20 bg-[#0B0F17]/90 backdrop-blur-md border-b border-slate-800/80 px-4 pb-3 safe-top flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-20 bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-800/90 px-4 pb-3 safe-top flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 shrink-0">
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-lime-400/15 border border-lime-400/40 text-lime-400 shrink-0">
             <Dumbbell className="w-4 h-4" />
           </span>
           <div className="min-w-0">
             <h1 className="text-base font-extrabold tracking-tight text-white leading-none">
               GymLog
             </h1>
-            <p className="text-[10px] font-medium text-slate-400 mt-0.5">
+            <p className="text-[10px] font-medium text-zinc-400 mt-0.5">
               {trainedThisWeekCount}/{MUSCLES.length} muscles hit (7d)
             </p>
           </div>
@@ -298,7 +298,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setQuickLogOpen(true)}
-          className="px-3 py-2 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-500/20 active:scale-95 shrink-0"
+          className="px-3 py-2 rounded-2xl bg-lime-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-lime-400/20 active:scale-95 shrink-0"
         >
           <Sparkles className="w-3.5 h-3.5" />
           Quick Log
@@ -310,7 +310,7 @@ export default function App() {
         {/* Keep 3D map mounted (paused when hidden) so tab switching stays instant with zero WebGL reload */}
         <div className={activeTab === 'map' ? 'px-4 pt-3 pb-24 space-y-3' : 'hidden'}>
           {/* Camera angle & zoom preset strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[#121826] border border-slate-800">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[#141417] border border-zinc-800">
             {CAMERA_BUTTONS.map((btn) => (
               <button
                 key={btn.id}
@@ -318,8 +318,8 @@ export default function App() {
                 onClick={() => focusCamera(btn.id)}
                 className={`flex-1 min-w-[48px] py-1.5 px-2 rounded-xl text-[11px] font-bold transition-colors shrink-0 ${
                   cameraPreset === btn.id
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-400 active:bg-slate-800'
+                    ? 'bg-lime-400 text-zinc-950'
+                    : 'text-zinc-400 active:bg-zinc-800'
                 }`}
               >
                 {btn.label}
@@ -328,7 +328,7 @@ export default function App() {
           </div>
 
           {/* Interactive 3D Anatomical Body Card */}
-          <div className="rounded-3xl bg-[#111827]/75 border border-slate-800/80 p-2">
+          <div className="rounded-3xl bg-[#141417]/90 border border-zinc-800/90 p-2">
             <MuscleMap3D
               cameraPreset={cameraPreset}
               cameraRequestNonce={cameraRequestNonce}
@@ -339,7 +339,7 @@ export default function App() {
             />
 
             {/* Compact recency legend */}
-            <div className="mt-2.5 px-2 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[11px] text-slate-400">
+            <div className="mt-2.5 px-2 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[11px] text-zinc-400">
               {(['recent', 'recovering', 'ready', 'untrained'] as const).map((level) => (
                 <div key={level} className="flex items-center gap-1.5">
                   <span className={`w-2.5 h-2.5 rounded-full ${RECENCY_STYLES[level].dot}`} />
@@ -347,7 +347,7 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <p className="text-center text-[11px] text-slate-500 mt-1 pb-0.5">
+            <p className="text-center text-[11px] text-zinc-500 mt-1 pb-0.5">
               Drag to rotate 360° · Pinch to zoom · Tap any muscle
             </p>
           </div>
@@ -355,7 +355,7 @@ export default function App() {
           {/* Grouped detailed muscle directory */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 Detailed Muscles ({MUSCLES.length})
               </h2>
             </div>
@@ -368,8 +368,8 @@ export default function App() {
                   onClick={() => setSelectedGroupFilter(grp)}
                   className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 border transition-colors ${
                     selectedGroupFilter === grp
-                      ? 'bg-white text-slate-950 border-white'
-                      : 'bg-[#121826] text-slate-300 border-slate-800'
+                      ? 'bg-lime-400 text-zinc-950 border-lime-400'
+                      : 'bg-[#141417] text-zinc-300 border-zinc-800'
                   }`}
                 >
                   {grp}
@@ -390,18 +390,18 @@ export default function App() {
                       setSelectedMuscle(m.id);
                       focusCamera(m.focusCamera);
                     }}
-                    className="rounded-2xl bg-[#121826] border border-slate-800/90 px-3 py-2.5 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition-transform"
+                    className="rounded-2xl bg-[#141417] border border-zinc-800/90 px-3 py-2.5 text-left flex items-center justify-between gap-2 active:scale-[0.98] transition-transform"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className={`w-2 h-2 rounded-full shrink-0 ${style.dot}`} />
                         <span className="text-xs font-semibold text-white truncate">{m.name}</span>
                       </div>
-                      <p className="text-[10px] text-slate-500 mt-0.5 truncate pl-4">
+                      <p className="text-[10px] text-zinc-500 mt-0.5 truncate pl-4">
                         {exCount > 0 ? `${exCount} ${exCount === 1 ? 'exercise' : 'exercises'}` : m.subtitle}
                       </p>
                     </div>
-                    <span className="text-[10px] font-semibold text-slate-400 shrink-0">
+                    <span className="text-[10px] font-semibold text-zinc-400 shrink-0">
                       {rec.daysAgo === null ? '—' : rec.daysAgo === 0 ? 'Today' : `${rec.daysAgo}d`}
                     </span>
                   </button>
@@ -440,12 +440,12 @@ export default function App() {
 
       {/* Bottom Navigation Bar */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-lg bg-[#0E1421]/95 backdrop-blur-lg border-t border-slate-800/90 px-4 pt-2 safe-bottom grid grid-cols-3 gap-2 pointer-events-auto">
+        <div className="w-full max-w-lg bg-[#0F0F12]/95 backdrop-blur-lg border-t border-zinc-800/90 px-4 pt-2 safe-bottom grid grid-cols-3 gap-2 pointer-events-auto">
           <button
             type="button"
             onClick={() => setActiveTab('map')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors ${
-              activeTab === 'map' ? 'text-emerald-400 bg-emerald-500/10' : 'text-slate-400'
+              activeTab === 'map' ? 'text-lime-400 bg-lime-400/12' : 'text-zinc-400'
             }`}
           >
             <User className="w-5 h-5" />
@@ -456,7 +456,7 @@ export default function App() {
             type="button"
             onClick={() => setActiveTab('exercises')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors ${
-              activeTab === 'exercises' ? 'text-emerald-400 bg-emerald-500/10' : 'text-slate-400'
+              activeTab === 'exercises' ? 'text-lime-400 bg-lime-400/12' : 'text-zinc-400'
             }`}
           >
             <Dumbbell className="w-5 h-5" />
@@ -469,7 +469,7 @@ export default function App() {
             type="button"
             onClick={() => setActiveTab('history')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-2xl transition-colors ${
-              activeTab === 'history' ? 'text-emerald-400 bg-emerald-500/10' : 'text-slate-400'
+              activeTab === 'history' ? 'text-lime-400 bg-lime-400/12' : 'text-zinc-400'
             }`}
           >
             <History className="w-5 h-5" />
@@ -534,7 +534,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/25 whitespace-nowrap"
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-lime-400 text-zinc-950 font-bold text-xs shadow-lg shadow-lime-400/25 whitespace-nowrap"
         >
           {toast}
         </div>

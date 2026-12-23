@@ -100,20 +100,20 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#121826] border border-slate-700/70 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#141417] border border-zinc-800 shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3">
+        <div className="px-5 py-4 border-b border-zinc-800 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-white truncate">{exercise.name}</h2>
             <div className="flex flex-wrap items-center gap-1.5 mt-1">
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-lime-400/15 text-lime-300 border border-lime-400/35">
                 {MUSCLE_MAP[exercise.primaryMuscle].name}
               </span>
               {exercise.secondaryMuscles.map((m) => (
                 <span
                   key={m}
-                  className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700/70"
+                  className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700/70"
                 >
                   {MUSCLE_MAP[m].name}
                 </span>
@@ -124,7 +124,7 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close logger"
-            className="p-2 rounded-xl bg-slate-800 text-slate-300 shrink-0"
+            className="p-2 rounded-xl bg-zinc-800 text-zinc-300 shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -133,9 +133,9 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {/* Date selector */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#1A2234] border border-slate-700/70 px-3.5 py-2.5">
-            <div className="flex items-center gap-2 text-slate-300 text-xs font-semibold">
-              <Calendar className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#1C1C21] border border-zinc-800 px-3.5 py-2.5">
+            <div className="flex items-center gap-2 text-zinc-300 text-xs font-semibold">
+              <Calendar className="w-4 h-4 text-lime-400" />
               Workout Date
             </div>
             <input
@@ -149,7 +149,7 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
 
           {/* Sets Table */}
           <div className="min-w-0">
-            <div className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 px-0.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 px-0.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               <span>Set</span>
               <span>Weight (kg)</span>
               <span>Reps</span>
@@ -162,7 +162,7 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
                   key={s.id}
                   className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 items-center"
                 >
-                  <div className="h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-xs font-bold text-slate-400">
+                  <div className="h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-xs font-bold text-zinc-400">
                     #{idx + 1}
                   </div>
                   <input
@@ -174,7 +174,7 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
                     onChange={(e) => updateSet(s.id, 'weightKg', e.target.value)}
                     placeholder="0 (BW)"
                     aria-label={`Set ${idx + 1} weight in kg`}
-                    className="h-11 min-w-0 w-full rounded-xl bg-[#1A2234] border border-slate-700 px-3 text-base font-semibold text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="h-11 min-w-0 w-full rounded-xl bg-[#1C1C21] border border-zinc-700 px-3 text-base font-semibold text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
                   />
                   <input
                     type="number"
@@ -184,14 +184,14 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
                     onChange={(e) => updateSet(s.id, 'reps', e.target.value)}
                     placeholder="Reps"
                     aria-label={`Set ${idx + 1} reps`}
-                    className="h-11 min-w-0 w-full rounded-xl bg-[#1A2234] border border-slate-700 px-3 text-base font-semibold text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="h-11 min-w-0 w-full rounded-xl bg-[#1C1C21] border border-zinc-700 px-3 text-base font-semibold text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => removeSet(s.id)}
                     disabled={sets.length === 1}
                     aria-label={`Remove set ${idx + 1}`}
-                    className="h-11 w-9 rounded-xl flex items-center justify-center text-slate-400 disabled:opacity-30 active:bg-slate-800"
+                    className="h-11 w-9 rounded-xl flex items-center justify-center text-zinc-400 disabled:opacity-30 active:bg-zinc-800"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -202,7 +202,7 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
             <button
               type="button"
               onClick={addSetRow}
-              className="mt-3 w-full py-2.5 rounded-xl border border-dashed border-slate-600 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 active:bg-slate-800"
+              className="mt-3 w-full py-2.5 rounded-xl border border-dashed border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 active:bg-zinc-800"
             >
               <Plus className="w-4 h-4" />
               Add Set
@@ -211,7 +211,7 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
 
           {/* Session Notes */}
           <div>
-            <label htmlFor="log-notes" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="log-notes" className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
               Session Note (optional)
             </label>
             <input
@@ -220,7 +220,7 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., felt strong, increase weight next time"
-              className="w-full rounded-2xl bg-[#1A2234] border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-2xl bg-[#1C1C21] border border-zinc-700 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
             />
           </div>
 
@@ -237,11 +237,11 @@ export const LogWorkoutModal: React.FC<LogWorkoutModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-slate-800 bg-[#101624] safe-bottom">
+        <div className="px-5 py-3.5 border-t border-zinc-800 bg-[#101013] safe-bottom">
           <button
             type="submit"
             disabled={validSets.length === 0}
-            className="w-full py-3.5 rounded-2xl bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-bold text-sm active:scale-[0.98] transition-transform"
+            className="w-full py-3.5 rounded-2xl bg-lime-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-zinc-950 font-bold text-sm active:scale-[0.98] transition-transform"
           >
             {editingLog
               ? `Update Log (${validSets.length} ${validSets.length === 1 ? 'set' : 'sets'})`

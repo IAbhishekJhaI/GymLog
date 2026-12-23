@@ -113,31 +113,31 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
     controls.minPolarAngle = Math.PI * 0.14;
     controls.maxPolarAngle = Math.PI * 0.56;
 
-    // Studio 3-point + back lighting so every angle is crisp & readable
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95));
+    // Neutral carbon studio 3-point + back lighting
+    scene.add(new THREE.HemisphereLight(0xf4f4f5, 0x09090b, 0.95));
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
     keyLight.position.set(2.4, 3.4, 2.8);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0x93c5fd, 1.0);
+    const fillLight = new THREE.DirectionalLight(0xd4d4d8, 1.0);
     fillLight.position.set(-2.6, 1.8, 1.4);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0x34d399, 1.05);
+    const rimLight = new THREE.DirectionalLight(0xa3e635, 0.95);
     rimLight.position.set(1.4, 2.2, -2.8);
     scene.add(rimLight);
 
-    const backKeyLight = new THREE.DirectionalLight(0xf1f5f9, 1.55);
+    const backKeyLight = new THREE.DirectionalLight(0xf4f4f5, 1.55);
     backKeyLight.position.set(-1.8, 2.6, -2.8);
     scene.add(backKeyLight);
 
-    // Subtle dark gym pedestal ring
+    // Carbon pedestal + Volt Lime accent ring
     const pedestalGeo = new THREE.CylinderGeometry(0.54, 0.59, 0.025, 48);
     const pedestalMat = new THREE.MeshStandardMaterial({
-      color: 0x0f172a,
+      color: 0x141417,
       metalness: 0.35,
-      roughness: 0.55,
+      roughness: 0.52,
     });
     const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
     pedestal.position.y = -0.0125;
@@ -145,9 +145,9 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
 
     const ringGeo = new THREE.RingGeometry(0.52, 0.545, 64);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
+      color: 0xa3e635,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.55,
       side: THREE.DoubleSide,
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
@@ -168,7 +168,7 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
           entry.mat.emissive.setHex(0xffffff);
           entry.mat.emissiveIntensity = 0.34;
         } else if (entry.id === hov) {
-          entry.mat.emissive.setHex(0x34d399);
+          entry.mat.emissive.setHex(0xa3e635);
           entry.mat.emissiveIntensity = 0.24;
         } else {
           entry.mat.emissive.setHex(0x000000);
@@ -367,13 +367,13 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
   const badgeInfo = badgeMuscleId ? MUSCLE_MAP[badgeMuscleId] : null;
 
   return (
-    <div className="relative w-full h-[430px] sm:h-[460px] rounded-2xl overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#182338_0%,#0c111c_75%)]">
+    <div className="relative w-full h-[430px] sm:h-[460px] rounded-2xl overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#1f2127_0%,#09090b_78%)]">
       <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {/* Subtle floating badge showing hovered/selected muscle name */}
       {badgeInfo && (
-        <div className="pointer-events-none absolute top-3 left-3 px-3 py-1.5 rounded-xl bg-[#0B0F17]/85 backdrop-blur-md border border-emerald-500/40">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+        <div className="pointer-events-none absolute top-3 left-3 px-3 py-1.5 rounded-xl bg-[#09090B]/88 backdrop-blur-md border border-lime-400/45">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-lime-400">
             {badgeInfo.group}
           </p>
           <p className="text-xs font-bold text-white leading-tight">{badgeInfo.name}</p>
@@ -382,9 +382,9 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
 
       {/* Loading overlay while decoding 510 KB Meshopt GLB */}
       {loading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0B0F17]/80 backdrop-blur-sm">
-          <div className="w-7 h-7 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
-          <p className="text-xs font-medium text-slate-300 mt-2.5">Loading 3D anatomy...</p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090B]/85 backdrop-blur-sm">
+          <div className="w-7 h-7 rounded-full border-2 border-lime-400 border-t-transparent animate-spin" />
+          <p className="text-xs font-medium text-zinc-300 mt-2.5">Loading 3D anatomy...</p>
         </div>
       )}
     </div>

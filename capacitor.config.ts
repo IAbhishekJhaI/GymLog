@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'GymLog',
   webDir: 'dist',
   android: {
-    backgroundColor: '#0B0F17',
+    backgroundColor: '#09090B',
     allowMixedContent: false,
   },
   server: {

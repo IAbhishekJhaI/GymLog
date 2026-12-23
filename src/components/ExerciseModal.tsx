@@ -119,10 +119,10 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#121826] border border-slate-700/70 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#141417] border border-zinc-800 shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">
             {editingExercise ? 'Edit Exercise' : 'Add Custom Exercise'}
           </h2>
@@ -130,7 +130,7 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 rounded-xl bg-slate-800 text-slate-300"
+            className="p-2 rounded-xl bg-zinc-800 text-zinc-300"
           >
             <X className="w-5 h-5" />
           </button>
@@ -140,7 +140,7 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
           {/* Exercise Name */}
           <div>
-            <label htmlFor="exercise-name" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <label htmlFor="exercise-name" className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
               Exercise Name
             </label>
             <input
@@ -151,29 +151,29 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
               placeholder="e.g., Face Pulls, Hammer Curl, Incline DB Press"
               autoFocus
               required
-              className="w-full rounded-2xl bg-[#1A2234] border border-slate-700 px-4 py-3 text-base text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-2xl bg-[#1C1C21] border border-zinc-800 px-4 py-3 text-base text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
             />
 
             {autoDetectedLabel && (
-              <div className="mt-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="text-[11px] font-semibold text-emerald-300">
+              <div className="mt-2 rounded-xl bg-lime-400/10 border border-lime-400/30 px-3 py-2 flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-lime-400 shrink-0" />
+                <span className="text-[11px] font-semibold text-lime-300">
                   Auto-selected: {autoDetectedLabel}
                 </span>
               </div>
             )}
 
             {suggestions.length > 0 && (
-              <div className="mt-1.5 rounded-2xl bg-[#0F1624] border border-slate-700/80 divide-y divide-slate-800/80 overflow-hidden">
+              <div className="mt-1.5 rounded-2xl bg-[#101013] border border-zinc-800 divide-y divide-zinc-800/80 overflow-hidden">
                 {suggestions.map((s) => (
                   <button
                     key={s.name}
                     type="button"
                     onClick={() => handlePickSuggestion(s)}
-                    className="w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 active:bg-slate-800"
+                    className="w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 active:bg-zinc-800"
                   >
                     <span className="text-xs font-semibold text-white truncate">{s.name}</span>
-                    <span className="text-[10px] text-emerald-400 shrink-0">
+                    <span className="text-[10px] text-lime-400 shrink-0">
                       {MUSCLE_MAP[s.primaryMuscle].shortName}
                     </span>
                   </button>
@@ -184,13 +184,13 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
 
           {/* Primary Muscle grouped */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
               Primary Muscle (1 required)
             </label>
             <div className="space-y-3">
               {MUSCLE_GROUPS.map((group) => (
                 <div key={group}>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">
                     {group}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -203,8 +203,8 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
                           onClick={() => handleSelectPrimary(m.id)}
                           className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                             active
-                              ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                              : 'bg-[#1A2234] text-slate-300 border-slate-700/70'
+                              ? 'bg-lime-400 text-zinc-950 border-lime-400'
+                              : 'bg-[#1C1C21] text-zinc-300 border-zinc-800'
                           }`}
                         >
                           {m.name}
@@ -219,10 +219,10 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
 
           {/* Secondary Muscles */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">
               Secondary Muscles (optional)
             </label>
-            <p className="text-[11px] text-slate-500 mb-2">
+            <p className="text-[11px] text-zinc-500 mb-2">
               Only add muscles that get strong working stimulus (skip mild stabilizers).
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -235,8 +235,8 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
                     onClick={() => toggleSecondary(m.id)}
                     className={`px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
                       active
-                        ? 'bg-sky-500/25 text-sky-200 border-sky-400/70'
-                        : 'bg-slate-900/70 text-slate-400 border-slate-800'
+                        ? 'bg-lime-400/15 text-lime-300 border-lime-400/50'
+                        : 'bg-[#101013] text-zinc-400 border-zinc-800'
                     }`}
                   >
                     {m.name}
@@ -248,7 +248,7 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
 
           {/* Notes */}
           <div>
-            <label htmlFor="exercise-notes" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <label htmlFor="exercise-notes" className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
               Notes (optional)
             </label>
             <input
@@ -257,13 +257,13 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., 30° bench, pause at bottom"
-              className="w-full rounded-2xl bg-[#1A2234] border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-2xl bg-[#1C1C21] border border-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
             />
           </div>
 
           {/* Delete option if editing */}
           {editingExercise && onDelete && (
-            <div className="pt-2 border-t border-slate-800">
+            <div className="pt-2 border-t border-zinc-800">
               {!confirmDelete ? (
                 <button
                   type="button"
@@ -282,7 +282,7 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300"
+                      className="px-3 py-1.5 rounded-lg bg-zinc-800 text-xs text-zinc-300"
                     >
                       Cancel
                     </button>
@@ -301,11 +301,11 @@ export const ExerciseModal: React.FC<ExerciseModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-slate-800 bg-[#101624] safe-bottom">
+        <div className="px-5 py-3.5 border-t border-zinc-800 bg-[#101013] safe-bottom">
           <button
             type="submit"
             disabled={!name.trim()}
-            className="w-full py-3.5 rounded-2xl bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-bold text-sm active:scale-[0.98] transition-transform"
+            className="w-full py-3.5 rounded-2xl bg-lime-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-zinc-950 font-bold text-sm active:scale-[0.98] transition-transform"
           >
             {editingExercise ? 'Save Changes' : 'Save Exercise'}
           </button>

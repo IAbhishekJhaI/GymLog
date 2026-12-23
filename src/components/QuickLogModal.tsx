@@ -194,16 +194,16 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#121826] border border-slate-700/70 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#141417] border border-zinc-800 shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-400" />
+              <Sparkles className="w-4 h-4 text-lime-400" />
               Quick Log Workout
             </h2>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-zinc-400 mt-0.5">
               Type any exercise — muscles are detected &amp; logged automatically
             </p>
           </div>
@@ -211,7 +211,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close quick log"
-            className="p-2 rounded-xl bg-slate-800 text-slate-300"
+            className="p-2 rounded-xl bg-zinc-800 text-zinc-300"
           >
             <X className="w-5 h-5" />
           </button>
@@ -221,7 +221,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {/* Exercise Name + Autocomplete */}
           <div className="relative">
-            <label htmlFor="quick-exercise-name" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="quick-exercise-name" className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
               Exercise
             </label>
             <input
@@ -235,29 +235,29 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
               placeholder="e.g., Face Pulls, Hammer Curls, Incline DB Press"
               autoFocus
               required
-              className="w-full rounded-2xl bg-[#1A2234] border border-slate-700 px-4 py-3 text-base text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-2xl bg-[#1C1C21] border border-zinc-700 px-4 py-3 text-base text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
             />
 
             {/* Live suggestions */}
             {suggestions.length > 0 && (
-              <div className="mt-1.5 rounded-2xl bg-[#0F1624] border border-slate-700/80 divide-y divide-slate-800/80 overflow-hidden">
+              <div className="mt-1.5 rounded-2xl bg-[#0F0F12] border border-zinc-800 divide-y divide-zinc-800 overflow-hidden">
                 {suggestions.map((s) => (
                   <button
                     key={s.name}
                     type="button"
                     onClick={() => handlePickSuggestion(s)}
-                    className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 active:bg-slate-800"
+                    className="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 active:bg-zinc-800"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-white truncate">{s.name}</p>
-                      <p className="text-[10px] text-slate-400 truncate">
+                      <p className="text-[10px] text-zinc-400 truncate">
                         {MUSCLE_MAP[s.primaryMuscle].name}
                         {s.secondaryMuscles.length > 0
                           ? ` · ${s.secondaryMuscles.map((m) => MUSCLE_MAP[m].shortName).join(', ')}`
                           : ''}
                       </p>
                     </div>
-                    <span className="text-[10px] font-semibold text-emerald-400 shrink-0">
+                    <span className="text-[10px] font-semibold text-lime-400 shrink-0">
                       {s.isSaved ? 'Saved' : 'Auto'}
                     </span>
                   </button>
@@ -267,16 +267,16 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
           </div>
 
           {/* Detected Target Muscles Banner */}
-          <div className="rounded-2xl bg-[#1A2234]/80 border border-slate-700/70 p-3.5">
+          <div className="rounded-2xl bg-[#1C1C21]/90 border border-zinc-800 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 {autoDetected && !manualOverride ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-lime-400">
                     <Check className="w-3.5 h-3.5" />
                     {autoDetected.source === 'saved' ? 'Your Saved Muscles' : 'Auto-Detected Muscles'}
                   </span>
                 ) : manualOverride ? (
-                  <span className="text-[11px] font-bold text-sky-300">Custom Muscles Selected</span>
+                  <span className="text-[11px] font-bold text-lime-300">Custom Muscles Selected</span>
                 ) : (
                   <span className="text-[11px] font-semibold text-amber-300">
                     {name.trim().length > 1
@@ -288,7 +288,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
               <button
                 type="button"
                 onClick={handleToggleMuscleEditor}
-                className="text-[11px] font-semibold text-slate-300 flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800"
+                className="text-[11px] font-semibold text-zinc-300 flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-800"
               >
                 {showMuscleEditor ? 'Hide' : 'Edit'}
                 {showMuscleEditor ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -297,13 +297,13 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
 
             {(autoDetected || manualOverride) && (
               <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-lime-400/15 text-lime-300 border border-lime-400/35">
                   Primary: {MUSCLE_MAP[effectivePrimary].name}
                 </span>
                 {effectiveSecondary.map((m) => (
                   <span
                     key={m}
-                    className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700/70"
+                    className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700/70"
                   >
                     {MUSCLE_MAP[m].name}
                   </span>
@@ -313,15 +313,15 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
 
             {/* Expandable Muscle Picker if user wants to tweak or unrecognized */}
             {(showMuscleEditor || (name.trim().length > 2 && !autoDetected && !manualOverride)) && (
-              <div className="mt-3 pt-3 border-t border-slate-700/70 space-y-3">
+              <div className="mt-3 pt-3 border-t border-zinc-800 space-y-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
                     Primary Muscle
                   </p>
                   <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                     {MUSCLE_GROUPS.map((group) => (
                       <div key={group}>
-                        <p className="text-[10px] text-slate-500 font-semibold mb-1">{group}</p>
+                        <p className="text-[10px] text-zinc-500 font-semibold mb-1">{group}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {MUSCLES.filter((m) => m.group === group).map((m) => {
                             const active = (manualOverride || autoDetected) && effectivePrimary === m.id;
@@ -332,8 +332,8 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                                 onClick={() => handleSelectPrimary(m.id)}
                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
                                   active
-                                    ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                                    : 'bg-slate-900 text-slate-300 border-slate-800'
+                                    ? 'bg-lime-400 text-zinc-950 border-lime-400'
+                                    : 'bg-zinc-900 text-zinc-300 border-zinc-800'
                                 }`}
                               >
                                 {m.name}
@@ -347,7 +347,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                 </div>
 
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
                     Secondary Muscles (strong stimulus only)
                   </p>
                   <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
@@ -360,8 +360,8 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                           onClick={() => handleToggleSecondary(m.id)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
                             active
-                              ? 'bg-sky-500/25 text-sky-200 border-sky-400/70'
-                              : 'bg-slate-900 text-slate-400 border-slate-800'
+                              ? 'bg-lime-400/15 text-lime-200 border-lime-400/50'
+                              : 'bg-zinc-900 text-zinc-400 border-zinc-800'
                           }`}
                         >
                           {m.shortName}
@@ -375,9 +375,9 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
           </div>
 
           {/* Date selector */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#1A2234] border border-slate-700/70 px-3.5 py-2.5">
-            <div className="flex items-center gap-2 text-slate-300 text-xs font-semibold">
-              <Calendar className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#1C1C21] border border-zinc-800 px-3.5 py-2.5">
+            <div className="flex items-center gap-2 text-zinc-300 text-xs font-semibold">
+              <Calendar className="w-4 h-4 text-lime-400" />
               Workout Date
             </div>
             <input
@@ -391,7 +391,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
 
           {/* Sets Table */}
           <div className="min-w-0">
-            <div className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 px-0.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 px-0.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               <span>Set</span>
               <span>Weight (kg)</span>
               <span>Reps</span>
@@ -404,7 +404,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                   key={s.id}
                   className="grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_36px] gap-2 items-center"
                 >
-                  <div className="h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-xs font-bold text-slate-400">
+                  <div className="h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-xs font-bold text-zinc-400">
                     #{idx + 1}
                   </div>
                   <input
@@ -416,7 +416,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                     onChange={(e) => updateSet(s.id, 'weightKg', e.target.value)}
                     placeholder="0 (BW)"
                     aria-label={`Quick log set ${idx + 1} weight in kg`}
-                    className="h-11 min-w-0 w-full rounded-xl bg-[#1A2234] border border-slate-700 px-3 text-base font-semibold text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="h-11 min-w-0 w-full rounded-xl bg-[#1C1C21] border border-zinc-700 px-3 text-base font-semibold text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
                   />
                   <input
                     type="number"
@@ -426,14 +426,14 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                     onChange={(e) => updateSet(s.id, 'reps', e.target.value)}
                     placeholder="Reps"
                     aria-label={`Quick log set ${idx + 1} reps`}
-                    className="h-11 min-w-0 w-full rounded-xl bg-[#1A2234] border border-slate-700 px-3 text-base font-semibold text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="h-11 min-w-0 w-full rounded-xl bg-[#1C1C21] border border-zinc-700 px-3 text-base font-semibold text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => removeSet(s.id)}
                     disabled={sets.length === 1}
                     aria-label={`Remove set ${idx + 1}`}
-                    className="h-11 w-9 rounded-xl flex items-center justify-center text-slate-400 disabled:opacity-30 active:bg-slate-800"
+                    className="h-11 w-9 rounded-xl flex items-center justify-center text-zinc-400 disabled:opacity-30 active:bg-zinc-800"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -444,7 +444,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
             <button
               type="button"
               onClick={addSetRow}
-              className="mt-3 w-full py-2.5 rounded-xl border border-dashed border-slate-600 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 active:bg-slate-800"
+              className="mt-3 w-full py-2.5 rounded-xl border border-dashed border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 active:bg-zinc-800"
             >
               <Plus className="w-4 h-4" />
               Add Set
@@ -453,7 +453,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
 
           {/* Optional Session Notes */}
           <div>
-            <label htmlFor="quick-log-notes" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="quick-log-notes" className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
               Note (optional)
             </label>
             <input
@@ -462,17 +462,17 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., controlled pause at contraction"
-              className="w-full rounded-2xl bg-[#1A2234] border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-2xl bg-[#1C1C21] border border-zinc-700 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-lime-400 focus:outline-none"
             />
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-slate-800 bg-[#101624] safe-bottom">
+        <div className="px-5 py-3.5 border-t border-zinc-800 bg-[#101013] safe-bottom">
           <button
             type="submit"
             disabled={!canSave}
-            className="w-full py-3.5 rounded-2xl bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-bold text-sm active:scale-[0.98] transition-transform"
+            className="w-full py-3.5 rounded-2xl bg-lime-400 disabled:bg-zinc-800 disabled:text-zinc-500 text-zinc-950 font-bold text-sm active:scale-[0.98] transition-transform"
           >
             Log &amp; Update Muscles ({validSets.length} {validSets.length === 1 ? 'set' : 'sets'})
           </button>

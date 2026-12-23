@@ -54,25 +54,25 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[82vh] flex flex-col rounded-t-3xl bg-[#121826] border-t border-x border-slate-700/70 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[82vh] flex flex-col rounded-t-3xl bg-[#141417] border-t border-x border-zinc-800 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle */}
         <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full bg-slate-600/80" />
+          <div className="w-10 h-1 rounded-full bg-zinc-700" />
         </div>
 
         {/* Header */}
-        <div className="px-5 pt-2 pb-4 border-b border-slate-800/90 flex items-start justify-between gap-3">
+        <div className="px-5 pt-2 pb-4 border-b border-zinc-800 flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2.5">
               <span className={`w-3 h-3 rounded-full ${style.dot}`} />
               <h2 className="text-xl font-bold text-white tracking-tight">{muscle.name}</h2>
-              <span className="text-xs font-medium text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-medium text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded-full">
                 {muscle.group}
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">{muscle.subtitle}</p>
+            <p className="text-xs text-zinc-400 mt-0.5">{muscle.subtitle}</p>
             <div className="flex flex-wrap items-center gap-2 mt-2.5">
               <span
                 className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border ${style.badgeBg} ${style.badgeText}`}
@@ -81,7 +81,7 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                 {recency.lastRole === 'secondary' && recency.daysAgo !== null ? ' (secondary)' : ''}
               </span>
               {recency.setsLast7Days > 0 && (
-                <span className="text-xs text-slate-300 bg-slate-800/90 border border-slate-700/70 px-2.5 py-1 rounded-lg">
+                <span className="text-xs text-zinc-300 bg-zinc-800/90 border border-zinc-700/70 px-2.5 py-1 rounded-lg">
                   {recency.setsLast7Days} {recency.setsLast7Days === 1 ? 'set' : 'sets'} in 7d
                 </span>
               )}
@@ -91,7 +91,7 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close muscle details"
-            className="p-2 rounded-xl bg-slate-800/80 text-slate-300 active:scale-95"
+            className="p-2 rounded-xl bg-zinc-800 text-zinc-300 active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
@@ -102,18 +102,18 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
           {/* Primary exercises */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Your Exercises ({primaryExercises.length})
               </h3>
             </div>
 
             {primaryExercises.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/50 p-5 text-center">
-                <Dumbbell className="w-6 h-6 text-slate-500 mx-auto mb-2" />
-                <p className="text-sm text-slate-300 font-medium">
+              <div className="rounded-2xl border border-dashed border-zinc-700/80 bg-zinc-900/60 p-5 text-center">
+                <Dumbbell className="w-6 h-6 text-zinc-500 mx-auto mb-2" />
+                <p className="text-sm text-zinc-300 font-medium">
                   No exercises added for {muscle.name} yet
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-zinc-500 mt-1">
                   Write the exercises you use to target this muscle, then log your sets, reps, and kg.
                 </p>
               </div>
@@ -124,16 +124,16 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                   return (
                     <div
                       key={ex.id}
-                      className="rounded-2xl bg-[#1A2234] border border-slate-700/60 p-3.5 flex items-center justify-between gap-3"
+                      className="rounded-2xl bg-[#1C1C21] border border-zinc-800 p-3.5 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-white text-sm truncate">{ex.name}</p>
                         {ex.secondaryMuscles.length > 0 && (
-                          <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                          <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
                             Secondary: {ex.secondaryMuscles.map((id) => MUSCLE_MAP[id].name).join(', ')}
                           </p>
                         )}
-                        <p className="text-xs text-emerald-400/90 mt-1 font-medium">
+                        <p className="text-xs text-lime-400 mt-1 font-medium">
                           {summary ?? 'No sets logged yet'}
                         </p>
                       </div>
@@ -142,14 +142,14 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                           type="button"
                           onClick={() => onEditExercise(ex)}
                           aria-label={`Edit ${ex.name}`}
-                          className="p-2.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700/60 active:scale-95"
+                          className="p-2.5 rounded-xl bg-zinc-800 text-zinc-300 border border-zinc-700/60 active:scale-95"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onLogExercise(ex)}
-                          className="px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs active:scale-95 shadow-md shadow-emerald-500/20"
+                          className="px-3.5 py-2.5 rounded-xl bg-lime-400 text-zinc-950 font-bold text-xs active:scale-95 shadow-md shadow-lime-400/20"
                         >
                           Log Sets
                         </button>
@@ -164,7 +164,7 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
           {/* Secondary exercises */}
           {secondaryExercises.length > 0 && (
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">
                 Also Hit As Secondary ({secondaryExercises.length})
               </h3>
               <div className="space-y-2">
@@ -173,11 +173,11 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                   return (
                     <div
                       key={ex.id}
-                      className="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 flex items-center justify-between gap-3"
+                      className="rounded-2xl bg-zinc-900/80 border border-zinc-800 p-3 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium text-slate-200 text-sm truncate">{ex.name}</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="font-medium text-zinc-200 text-sm truncate">{ex.name}</p>
+                        <p className="text-[11px] text-zinc-400 mt-0.5">
                           Primary: {MUSCLE_MAP[ex.primaryMuscle].name}
                           {summary ? ` · ${summary}` : ''}
                         </p>
@@ -185,7 +185,7 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
                       <button
                         type="button"
                         onClick={() => onLogExercise(ex)}
-                        className="px-3 py-2 rounded-xl bg-slate-800 text-emerald-400 border border-slate-700 font-semibold text-xs active:scale-95 shrink-0"
+                        className="px-3 py-2 rounded-xl bg-zinc-800 text-lime-400 border border-zinc-700 font-semibold text-xs active:scale-95 shrink-0"
                       >
                         Log
                       </button>
@@ -198,11 +198,11 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
         </div>
 
         {/* Bottom CTA */}
-        <div className="px-5 py-3.5 border-t border-slate-800/90 bg-[#101624] safe-bottom">
+        <div className="px-5 py-3.5 border-t border-zinc-800 bg-[#101013] safe-bottom">
           <button
             type="button"
             onClick={() => onAddExercise(muscleId)}
-            className="w-full py-3.5 rounded-2xl bg-white text-slate-950 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+            className="w-full py-3.5 rounded-2xl bg-lime-400 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             Add Exercise for {muscle.name}
