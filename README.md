@@ -1,40 +1,79 @@
 # GymLog
 
-Personal offline-first Android workout tracker built with **React + TypeScript + Vite + Three.js + Tailwind CSS + Capacitor**.
+**Train with anatomical precision. See every muscle you actually stimulated — and every weak link you missed.**
 
-## Features
-- **Interactive 360° 3D Muscle Model (`510 KB` Meshopt GLB):** 29 individually clickable detailed anatomical muscles (`Biceps Long Head`, `Biceps Short Head`, `Brachialis`, `Front / Lateral / Rear Delts`, `Triceps Long / Lateral / Medial Head`, `Upper / Mid-Lower Chest`, `Upper / Mid / Lower Traps`, `Lats`, `Lower Back`, `Upper / Lower Abs`, `Obliques`, `Outer / Front / Inner Quads (VMO)`, `Inner Thighs`, `Glutes`, `Side Glutes`, `Hamstrings`, `Upper / Lower Calves`, `Forearms`), color-coded by how recently each muscle was trained (`0–1d`, `2–3d`, `4–6d`, `7d+`).
-- **Quick Log with Auto-Muscle Detection:** Type an exercise like `face pulls` or `hammer curls` to automatically detect its primary and secondary muscles, create the exercise if needed, log sets/reps/kg, and rotate the 3D body directly to the trained muscles.
-- **Custom Exercise Mapping:** Tap any muscle on the 3D model to view, add, edit, or delete your own exercises, with **1 primary muscle** and **optional secondary muscles**.
-- **Workout Logging (kg) & History:** Log sets, reps, and weights in **kg** by date and review past sessions **By Date** or **By Exercise**.
-- **100% Local Offline Storage:** Stored locally on-device (IndexedDB + `localStorage` mirror) with no login or internet required.
+GymLog is a personal, local-first Android workout tracker built around a real-time 360° anatomical muscle model. Instead of burying your training inside generic spreadsheets or vague *"Arms / Back / Legs"* buckets, GymLog turns every working set into a live visual map of recovery, stimulus, and progressive overload.
 
-## Development Commands
+---
 
-```powershell
-# Run in browser (local dev server)
-npm run dev
+## Why GymLog Exists
 
-# Production web build
-npm run build
+Most workout apps treat your body like a checklist of broad body parts — and worse, inflate your volume by crediting every passive stabilizer involved in a movement.
 
-# Sync web build into Android Capacitor project
-npm run cap:sync
+- Log **Face Pulls** in a typical tracker and it tells you your traps, rhomboids, and biceps were trained — when only your **Rear Delts** took real hypertrophic stimulus.
+- Log **"Biceps"** for a month and your app has no idea whether you hammered the **Long Head**, **Short Head**, or **Brachialis**.
+- Finish a session in a basement gym with dead signal and half of today's fitness apps hang on a cloud sync spinner.
 
-# Open Android project in Android Studio
-npm run cap:open
-```
+GymLog eliminates all three.
 
-## Building & Updating the Android APK
-```powershell
-# Build web bundle, sync Capacitor, and compile APK in one command
-npm run apk
+---
 
-# Same as above + install update over USB (preserves saved workouts)
-npm run apk:install
-```
-The compiled APK is output to:
-`android\app\build\outputs\apk\debug\app-debug.apk`
+## Key Capabilities
 
-## 3D Model Attribution
-The 3D anatomical muscle mesh (`public/muscle-body.glb`) is derived and optimized from **Charleeh/ecorche** (Z-Anatomy & BodyParts3D) under **CC BY-SA 4.0**. See [ATTRIBUTION.md](./ATTRIBUTION.md) for full credit details.
+### 360° Interactive Anatomical Heatmap — 29 Distinct Muscles
+Orbit, zoom, and tap directly on a sculpted 3D physique with regional muscle resolution rather than blunt muscle groups. Every muscle dynamically shifts color by training recency so your next session's priorities are obvious in a single glance:
+
+| Recency Window | Status | What It Tells You |
+| :--- | :--- | :--- |
+| **0–1 days** | Peak Fatigue | Freshly stimulated — let it recover |
+| **2–3 days** | Recovering | Still repairing from recent working sets |
+| **4–6 days** | Primed | Recovered and ready for your next overload session |
+| **7+ days** | Undertrained | Cold — lagging or overdue for direct volume |
+
+Jump cleanly between **3/4**, **Front**, **Side**, **Back**, **Upper**, **Arms**, and **Legs** viewpoints, or tap any individual muscle to inspect its mapped exercises and training history.
+
+### Stimulus-Accurate Auto-Mapping
+GymLog's built-in exercise intelligence maps movements strictly to muscles receiving **meaningful mechanical tension** — deliberately filtering out mild stabilizers so your heatmap stays honest.
+
+- **Face Pulls** → `Rear Delts` (no phantom trap or bicep credit)
+- **Hammer Curls** → `Brachialis` + `Forearms` (both take heavy working load)
+- **Incline Dumbbell Press** → `Upper Chest` + `Front Delts` + `Mid & Lower Chest`
+
+Need your own variation? Every exercise supports full custom primary and secondary muscle overrides that GymLog remembers on every future session.
+
+### Zero-Friction Quick Log
+Logging between sets should take seconds, not break your rest timer:
+1. Open **Quick Log** and type any movement.
+2. Target muscles are inferred automatically in real time — offline.
+3. Log sets, reps, and working weight (**kg**), pre-populated from your previous session so you immediately know the numbers to beat.
+4. Save — and watch the 3D model smoothly rotate to highlight the exact muscles you just trained.
+
+### Progressive Overload, Two Ways
+Switch seamlessly between:
+- **By Date** — audit your weekly split, total volume, and session density at a glance.
+- **By Exercise** — track load and rep progression movement by movement, with quick one-tap re-logging and inline edits.
+
+### Carbon Volt Interface
+Designed for harsh overhead gym lighting and dim corners alike: deep neutral carbon surfaces paired with high-visibility **Volt Lime** focal accents, uncluttered thumb-first ergonomics, and crisp visual hierarchy that never competes with the 3D muscle heatmap.
+
+### 100% Local-First & Private
+No sign-ups. No paywalls. No telemetry. No internet dependency. Your entire training log lives exclusively on your phone with instant zero-latency startup — whether you're in a commercial gym, a home garage, or airplane mode.
+
+---
+
+## Full 29-Muscle Resolution
+
+| Region | Tracked Muscles |
+| :--- | :--- |
+| **Chest** | Upper Chest (Clavicular) · Mid & Lower Chest (Sternal & Costal) |
+| **Shoulders** | Front Delts · Lateral Delts · Rear Delts |
+| **Biceps & Forearms** | Biceps Long Head · Biceps Short Head · Brachialis · Forearms |
+| **Triceps** | Triceps Long Head · Triceps Lateral Head · Triceps Medial Head |
+| **Back** | Upper Traps · Mid Traps & Rhomboids · Lower Traps · Lats · Lower Back |
+| **Core** | Upper Abs · Lower Abs · Obliques |
+| **Legs** | Outer Quads · Front Quads · Inner Quads (VMO) · Inner Thighs · Glutes · Side Glutes · Hamstrings · Upper Calves · Lower Calves |
+
+---
+
+## Attribution
+The 3D anatomical physique is adapted from **Charleeh/ecorche** (Z-Anatomy & BodyParts3D) under **CC BY-SA 4.0**. See [ATTRIBUTION.md](./ATTRIBUTION.md) for full details.
