@@ -1,5 +1,6 @@
-import React from 'react';
-import { Dumbbell, Pencil, Plus, X } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Dumbbell, Pencil, Plus, Sparkles, X } from 'lucide-react';
+import { EXERCISE_LIBRARY, type ExerciseTemplate } from '../data/exerciseMatcher';
 import { MUSCLE_MAP, RECENCY_STYLES } from '../data/muscles';
 import type { Exercise, MuscleId, MuscleRecency, WorkoutLog } from '../types';
 import { formatDaysAgo } from '../utils/recency';
@@ -13,6 +14,8 @@ interface MuscleDetailSheetProps {
   onAddExercise: (primaryMuscle: MuscleId) => void;
   onEditExercise: (exercise: Exercise) => void;
   onLogExercise: (exercise: Exercise) => void;
+  onAddRecommended: (template: ExerciseTemplate) => void;
+  onLogRecommended: (template: ExerciseTemplate) => void;
 }
 
 function formatLatestLogSummary(latest: WorkoutLog | undefined): string | null {
@@ -34,6 +37,8 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
   onAddExercise,
   onEditExercise,
   onLogExercise,
+  onAddRecommended,
+  onLogRecommended,
 }) => {
   const muscle = MUSCLE_MAP[muscleId];
   const style = RECENCY_STYLES[recency.level];
@@ -42,6 +47,13 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
   const secondaryExercises = exercises.filter(
     (e) => e.primaryMuscle !== muscleId && e.secondaryMuscles.includes(muscleId)
   );
+
+  const recommendedExercises = useMemo(() => {
+    const savedNames = new Set(exercises.map((e) => e.name.trim().toLowerCase()));
+    return EXERCISE_LIBRARY.filter(
+      (t) => t.primaryMuscle === muscleId && !savedNames.has(t.name.trim().toLowerCase())
+    );
+  }, [muscleId, exercises]);
 
   return (
     <div
@@ -103,14 +115,16 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
             </div>
 
             {primaryExercises.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-zinc-700/80 bg-zinc-900/60 p-5 text-center">
-                <Dumbbell className="w-6 h-6 text-zinc-500 mx-auto mb-2" />
-                <p className="text-sm text-zinc-300 font-medium">
-                  No exercises added for {muscle.name} yet
-                </p>
-                <p className="text-xs text-zinc-500 mt-1">
-                  Write the exercises you use to target this muscle, then log your sets, reps, and kg.
-                </p>
+              <div className="rounded-2xl border border-dashed border-zinc-700/80 bg-zinc-900/60 px-4 py-3.5 flex items-center gap-3">
+                <Dumbbell className="w-5 h-5 text-zinc-500 shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs text-zinc-300 font-medium">
+                    No saved exercises for {muscle.name} yet
+                  </p>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">
+                    Pick from recommended below or add your own.
+                  </p>
+                </div>
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -155,6 +169,52 @@ export const MuscleDetailSheet: React.FC<MuscleDetailSheetProps> = ({
               </div>
             )}
           </div>
+
+          {/* Recommended exercises from built-in library */}
+          {recommendedExercises.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-2.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-lime-400" />
+                  Recommended Exercises ({recommendedExercises.length})
+                </h3>
+              </div>
+              <div className="space-y-2">
+                {recommendedExercises.map((tpl) => (
+                  <div
+                    key={tpl.name}
+                    className="rounded-2xl bg-[#1C1C21]/75 border border-zinc-800/90 p-3 flex items-center justify-between gap-2.5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-zinc-100 text-sm truncate">{tpl.name}</p>
+                      <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
+                        {tpl.secondaryMuscles.length > 0
+                          ? `Also hits: ${tpl.secondaryMuscles.map((id) => MUSCLE_MAP[id].shortName).join(', ')}`
+                          : `Isolation · ${muscle.shortName}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onAddRecommended(tpl)}
+                        aria-label={`Add ${tpl.name}`}
+                        className="p-2 rounded-xl bg-zinc-800 text-zinc-200 border border-zinc-700/60 active:scale-95"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onLogRecommended(tpl)}
+                        className="px-3 py-2 rounded-xl bg-lime-400/15 text-lime-300 border border-lime-400/35 font-bold text-xs active:scale-95"
+                      >
+                        Log
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Secondary exercises */}
           {secondaryExercises.length > 0 && (

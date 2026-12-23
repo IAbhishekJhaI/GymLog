@@ -8,6 +8,7 @@ import { LogWorkoutModal } from './components/LogWorkoutModal';
 import { MuscleDetailSheet } from './components/MuscleDetailSheet';
 import { MuscleMap3D } from './components/MuscleMap3D';
 import { QuickLogModal } from './components/QuickLogModal';
+import type { ExerciseTemplate } from './data/exerciseMatcher';
 import { MUSCLE_GROUPS, MUSCLE_MAP, MUSCLES, RECENCY_STYLES } from './data/muscles';
 import { createId, loadAppData, saveAppData } from './data/storage';
 import type {
@@ -46,6 +47,7 @@ export default function App() {
     open: boolean;
     exercise: Exercise | null;
     editingLog?: WorkoutLog | null;
+    isNewExercise?: boolean;
   }>({ open: false, exercise: null });
 
   const [toast, setToast] = useState<string | null>(null);
@@ -224,6 +226,43 @@ export default function App() {
     showToast('Exercise deleted');
   };
 
+  const handleAddRecommended = (tpl: ExerciseTemplate) => {
+    const clean = tpl.name.trim().toLowerCase();
+    if (data.exercises.some((e) => e.name.trim().toLowerCase() === clean)) {
+      showToast(`"${tpl.name}" is already in your exercises`);
+      return;
+    }
+    const created: Exercise = {
+      id: createId('ex'),
+      name: tpl.name,
+      primaryMuscle: tpl.primaryMuscle,
+      secondaryMuscles: tpl.secondaryMuscles,
+      createdAt: new Date().toISOString(),
+    };
+    setData((prev) => ({
+      ...prev,
+      exercises: [...prev.exercises, created],
+    }));
+    showToast(`Added "${tpl.name}"`);
+  };
+
+  const handleLogRecommended = (tpl: ExerciseTemplate) => {
+    const clean = tpl.name.trim().toLowerCase();
+    const existing = data.exercises.find((e) => e.name.trim().toLowerCase() === clean);
+    if (existing) {
+      setLogModal({ open: true, exercise: existing, editingLog: null, isNewExercise: false });
+      return;
+    }
+    const draft: Exercise = {
+      id: createId('ex'),
+      name: tpl.name,
+      primaryMuscle: tpl.primaryMuscle,
+      secondaryMuscles: tpl.secondaryMuscles,
+      createdAt: new Date().toISOString(),
+    };
+    setLogModal({ open: true, exercise: draft, editingLog: null, isNewExercise: true });
+  };
+
   const handleSaveLog = (payload: {
     id?: string;
     exerciseId: string;
@@ -231,6 +270,7 @@ export default function App() {
     sets: WorkoutSet[];
     notes?: string;
   }) => {
+    const pendingNewExercise = logModal.isNewExercise ? logModal.exercise : null;
     setData((prev) => {
       if (payload.id) {
         return {
@@ -247,20 +287,32 @@ export default function App() {
           ),
         };
       }
+      let nextExercises = prev.exercises;
+      let targetExerciseId = payload.exerciseId;
+      if (pendingNewExercise && !prev.exercises.some((e) => e.id === pendingNewExercise.id)) {
+        const byName = prev.exercises.find(
+          (e) => e.name.trim().toLowerCase() === pendingNewExercise.name.trim().toLowerCase()
+        );
+        if (byName) {
+          targetExerciseId = byName.id;
+        } else {
+          nextExercises = [...prev.exercises, pendingNewExercise];
+        }
+      }
       const created: WorkoutLog = {
         id: createId('log'),
-        exerciseId: payload.exerciseId,
+        exerciseId: targetExerciseId,
         date: payload.date,
         sets: payload.sets,
         notes: payload.notes,
         createdAt: new Date().toISOString(),
       };
       return {
-        ...prev,
+        exercises: nextExercises,
         logs: [created, ...prev.logs],
       };
     });
-    const ex = data.exercises.find((e) => e.id === payload.exerciseId);
+    const ex = pendingNewExercise ?? data.exercises.find((e) => e.id === payload.exerciseId);
     setLogModal({ open: false, exercise: null });
     showToast(
       payload.id
@@ -565,6 +617,8 @@ export default function App() {
           onLogExercise={(exercise) =>
             setLogModal({ open: true, exercise, editingLog: null })
           }
+          onAddRecommended={handleAddRecommended}
+          onLogRecommended={handleLogRecommended}
         />
       )}
 
