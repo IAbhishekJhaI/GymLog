@@ -182,70 +182,75 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
     let loadedRoot: THREE.Object3D | null = null;
     let rafId = 0;
     let isInteracting = false;
+    let isRenderingFrame = false;
 
-    // On-demand render scheduler: 0 GPU work when idle, full FPS while orbiting/damping/gliding
+    // On-demand render scheduler: 0 GPU work when idle, strictly <=1 RAF queued while active
     const curSph = new THREE.Spherical();
     const goalSph = new THREE.Spherical();
     const tmpOffset = new THREE.Vector3();
 
-    const renderFrame = () => {
-      rafId = 0;
-      if (disposed || !activeRef.current || document.hidden) return;
-
-      let keepGoing = false;
-
-      const goal = camGoalRef.current;
-      if (goal) {
-        controls.target.lerp(goal.target, 0.16);
-        tmpOffset.copy(camera.position).sub(controls.target);
-        curSph.setFromVector3(tmpOffset);
-        tmpOffset.copy(goal.pos).sub(goal.target);
-        goalSph.setFromVector3(tmpOffset);
-
-        let dTheta = goalSph.theta - curSph.theta;
-        while (dTheta > Math.PI) dTheta -= Math.PI * 2;
-        while (dTheta < -Math.PI) dTheta += Math.PI * 2;
-
-        curSph.theta += dTheta * 0.16;
-        curSph.phi += (goalSph.phi - curSph.phi) * 0.16;
-        curSph.radius += (goalSph.radius - curSph.radius) * 0.16;
-
-        tmpOffset.setFromSpherical(curSph);
-        camera.position.copy(controls.target).add(tmpOffset);
-
-        if (
-          Math.abs(dTheta) < 0.008 &&
-          Math.abs(goalSph.phi - curSph.phi) < 0.008 &&
-          Math.abs(goalSph.radius - curSph.radius) < 0.01 &&
-          controls.target.distanceTo(goal.target) < 0.008
-        ) {
-          camera.position.copy(goal.pos);
-          controls.target.copy(goal.target);
-          camGoalRef.current = null;
-        } else {
-          keepGoing = true;
-        }
-      }
-
-      const moved = controls.update();
-      if (moved || isInteracting) {
-        keepGoing = true;
-      }
-
-      renderer.render(scene, camera);
-
-      if (keepGoing) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
-    };
-
     const scheduleRender = () => {
-      if (disposed || !activeRef.current || document.hidden) return;
+      if (disposed || !activeRef.current || document.hidden || isRenderingFrame) return;
       if (rafId === 0) {
         rafId = requestAnimationFrame(renderFrame);
       }
     };
     scheduleRenderRef.current = scheduleRender;
+
+    const renderFrame = () => {
+      rafId = 0;
+      if (disposed || !activeRef.current || document.hidden) return;
+
+      isRenderingFrame = true;
+      let keepGoing = false;
+      try {
+        const goal = camGoalRef.current;
+        if (goal) {
+          controls.target.lerp(goal.target, 0.16);
+          tmpOffset.copy(camera.position).sub(controls.target);
+          curSph.setFromVector3(tmpOffset);
+          tmpOffset.copy(goal.pos).sub(goal.target);
+          goalSph.setFromVector3(tmpOffset);
+
+          let dTheta = goalSph.theta - curSph.theta;
+          while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+          while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+
+          curSph.theta += dTheta * 0.16;
+          curSph.phi += (goalSph.phi - curSph.phi) * 0.16;
+          curSph.radius += (goalSph.radius - curSph.radius) * 0.16;
+
+          tmpOffset.setFromSpherical(curSph);
+          camera.position.copy(controls.target).add(tmpOffset);
+
+          if (
+            Math.abs(dTheta) < 0.008 &&
+            Math.abs(goalSph.phi - curSph.phi) < 0.008 &&
+            Math.abs(goalSph.radius - curSph.radius) < 0.01 &&
+            controls.target.distanceTo(goal.target) < 0.008
+          ) {
+            camera.position.copy(goal.pos);
+            controls.target.copy(goal.target);
+            camGoalRef.current = null;
+          } else {
+            keepGoing = true;
+          }
+        }
+
+        const moved = controls.update();
+        if (moved || isInteracting) {
+          keepGoing = true;
+        }
+
+        renderer.render(scene, camera);
+      } finally {
+        isRenderingFrame = false;
+      }
+
+      if (keepGoing) {
+        scheduleRender();
+      }
+    };
 
     const onControlsStart = () => {
       isInteracting = true;
@@ -307,9 +312,11 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
         if (disposed) return;
         loadedRoot = gltf.scene;
         const entries: MuscleMeshEntry[] = [];
+        const allMeshes: THREE.Mesh[] = [];
 
         loadedRoot.traverse((obj) => {
           if (!(obj instanceof THREE.Mesh)) return;
+          allMeshes.push(obj);
           if (obj.name.startsWith('muscle_')) {
             const id = obj.name.replace('muscle_', '') as MuscleId;
             if (id in MUSCLE_MAP) {
@@ -340,8 +347,9 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
         });
 
         muscleMeshesRef.current = entries;
-        raycastTargetsRef.current = entries.map((e) => e.mesh);
+        raycastTargetsRef.current = allMeshes;
         scene.add(loadedRoot);
+        loadedRoot.updateMatrixWorld(true);
         applyMaterials();
         setLoading(false);
         setLoadError(null);
@@ -354,10 +362,17 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
       }
     );
 
-    // Raycasting for tap & desktop hover (uses cached mesh list)
+    // Raycasting for tap & desktop hover (uses cached mesh list with body occlusion)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    let downPos = { x: 0, y: 0 };
+    const activePointers = new Set<number>();
+    let primaryTap: {
+      id: number;
+      x: number;
+      y: number;
+      maxMove: number;
+      type: string;
+    } | null = null;
 
     const pickMuscle = (clientX: number, clientY: number): MuscleId | null => {
       if (raycastTargetsRef.current.length === 0) return null;
@@ -365,21 +380,49 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
       if (rect.width === 0 || rect.height === 0) return null;
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      // Ensure camera matrix reflects the latest OrbitControls state even before next RAF
+      camera.updateMatrixWorld();
       raycaster.setFromCamera(pointer, camera);
 
       const hits = raycaster.intersectObjects(raycastTargetsRef.current, false);
-      if (hits.length > 0) {
-        return (hits[0].object.userData.muscleId as MuscleId) ?? null;
+      if (hits.length === 0) return null;
+
+      const first = hits[0];
+      const firstId = first.object.userData.muscleId as MuscleId | undefined;
+      if (firstId) return firstId;
+
+      // Front body mesh hit: allow a muscle sitting right on the surface (<= 1.5 cm),
+      // but block piercing straight through the torso to back-side muscles.
+      for (let i = 1; i < hits.length; i++) {
+        if (hits[i].distance - first.distance > 0.015) break;
+        const id = hits[i].object.userData.muscleId as MuscleId | undefined;
+        if (id) return id;
       }
       return null;
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      downPos = { x: e.clientX, y: e.clientY };
+      activePointers.add(e.pointerId);
       camGoalRef.current = null;
+      if (activePointers.size > 1) {
+        primaryTap = null; // Multi-touch pinch gesture
+        return;
+      }
+      primaryTap = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        maxMove: 0,
+        type: e.pointerType,
+      };
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (primaryTap && primaryTap.id === e.pointerId) {
+        const d = Math.hypot(e.clientX - primaryTap.x, e.clientY - primaryTap.y);
+        if (d > primaryTap.maxMove) primaryTap.maxMove = d;
+      }
       if (e.pointerType !== 'mouse' || e.buttons !== 0) return;
       const hit = pickMuscle(e.clientX, e.clientY);
       if (hit !== hoveredRef.current) {
@@ -391,17 +434,33 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-      if (dist > 8) return; // User was orbiting
-      const hit = pickMuscle(e.clientX, e.clientY);
+      activePointers.delete(e.pointerId);
+      if (!primaryTap || primaryTap.id !== e.pointerId) return;
+
+      const tap = primaryTap;
+      primaryTap = null;
+
+      const dist = Math.max(tap.maxMove, Math.hypot(e.clientX - tap.x, e.clientY - tap.y));
+      const maxSlop = tap.type === 'touch' ? 18 : 8;
+      if (dist > maxSlop) return; // User was orbiting
+
+      const hit = pickMuscle(e.clientX, e.clientY) ?? pickMuscle(tap.x, tap.y);
       if (hit) {
         onSelectRef.current(hit);
+      }
+    };
+
+    const onPointerCancel = (e: PointerEvent) => {
+      activePointers.delete(e.pointerId);
+      if (primaryTap && primaryTap.id === e.pointerId) {
+        primaryTap = null;
       }
     };
 
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointermove', onPointerMove);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointercancel', onPointerCancel);
 
     // Responsive container resize
     const resizeObserver = new ResizeObserver((entries) => {
@@ -430,6 +489,7 @@ export const MuscleMap3D: React.FC<MuscleMap3DProps> = ({
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
       controls.dispose();
       pedestalGeo.dispose();
       pedestalMat.dispose();
