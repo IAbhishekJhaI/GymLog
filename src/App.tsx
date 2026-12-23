@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Dumbbell, Eye, EyeOff, History, Sparkles, User } from 'lucide-react';
+import { Dumbbell, Eye, EyeOff, History, RotateCcw, RotateCw, Sparkles, User } from 'lucide-react';
 import { ExerciseModal } from './components/ExerciseModal';
 import { ExercisesTab } from './components/ExercisesTab';
 import { HistoryTab } from './components/HistoryTab';
@@ -22,6 +22,15 @@ import type {
 import { computeMuscleRecency } from './utils/recency';
 
 type Tab = 'map' | 'exercises' | 'history';
+
+const ANGLE_ORDER: BodyView[] = ['front', 'right', 'back', 'left'];
+
+const ANGLE_META: Record<BodyView, { label: string; deg: string }> = {
+  front: { label: 'Front', deg: '0°' },
+  right: { label: 'Right', deg: '90°' },
+  back: { label: 'Back', deg: '180°' },
+  left: { label: 'Left', deg: '270°' },
+};
 
 const REGION_OPTIONS: Array<{ id: BodyRegion; label: string }> = [
   { id: 'full', label: 'Full' },
@@ -253,6 +262,17 @@ export default function App() {
     );
   };
 
+  const handleRotate = (direction: 'left' | 'right') => {
+    setBodyView((curr) => {
+      const idx = ANGLE_ORDER.indexOf(curr);
+      const nextIdx =
+        direction === 'right'
+          ? (idx + 1) % ANGLE_ORDER.length
+          : (idx - 1 + ANGLE_ORDER.length) % ANGLE_ORDER.length;
+      return ANGLE_ORDER[nextIdx];
+    });
+  };
+
   const handleDeleteLog = (logId: string) => {
     setData((prev) => ({
       ...prev,
@@ -306,33 +326,28 @@ export default function App() {
       <main className="flex-1 overflow-y-auto">
         {activeTab === 'map' && (
           <div className="px-4 pt-3 pb-24 space-y-3">
-            {/* Controls: Front / Back + Labels toggle */}
+            {/* Controls: 4-Angle Switcher + Names toggle */}
             <div className="flex items-center justify-between gap-2">
-              <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#121826] border border-slate-800 flex-1 max-w-[200px]">
-                <button
-                  type="button"
-                  onClick={() => setBodyView('front')}
-                  className={`py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                    bodyView === 'front' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'
-                  }`}
-                >
-                  Front
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBodyView('back')}
-                  className={`py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                    bodyView === 'back' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'
-                  }`}
-                >
-                  Back
-                </button>
+              <div className="grid grid-cols-4 p-1 rounded-2xl bg-[#121826] border border-slate-800 flex-1">
+                {ANGLE_ORDER.map((angle) => (
+                  <button
+                    key={angle}
+                    type="button"
+                    onClick={() => setBodyView(angle)}
+                    className={`py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
+                      bodyView === angle ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'
+                    }`}
+                  >
+                    {ANGLE_META[angle].label}
+                  </button>
+                ))}
               </div>
 
               <button
                 type="button"
                 onClick={() => setShowLabels((v) => !v)}
-                className="px-3 py-2 rounded-2xl bg-[#121826] border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-1.5 active:scale-95"
+                aria-label="Toggle muscle names"
+                className="px-3 py-2 rounded-2xl bg-[#121826] border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-1.5 active:scale-95 shrink-0"
               >
                 {showLabels ? (
                   <Eye className="w-3.5 h-3.5 text-emerald-400" />
@@ -362,7 +377,32 @@ export default function App() {
             </div>
 
             {/* Interactive Muscle Map Card */}
-            <div className="rounded-3xl bg-[#111827]/70 border border-slate-800/80 px-1.5 pt-2 pb-3">
+            <div className="rounded-3xl bg-[#111827]/75 border border-slate-800/80 px-1.5 pt-2 pb-3 relative">
+              {/* Subtle top-bar rotation buttons + current angle indicator */}
+              <div className="flex items-center justify-between px-2.5 pb-1">
+                <button
+                  type="button"
+                  onClick={() => handleRotate('left')}
+                  aria-label="Rotate body left"
+                  className="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-300 flex items-center gap-1 active:scale-95"
+                >
+                  <RotateCcw className="w-3 h-3 text-emerald-400" />
+                  Turn
+                </button>
+                <span className="text-[11px] font-semibold text-slate-400">
+                  {ANGLE_META[bodyView].label} View · {ANGLE_META[bodyView].deg}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleRotate('right')}
+                  aria-label="Rotate body right"
+                  className="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-semibold text-slate-300 flex items-center gap-1 active:scale-95"
+                >
+                  Turn
+                  <RotateCw className="w-3 h-3 text-emerald-400" />
+                </button>
+              </div>
+
               <MuscleMap
                 view={bodyView}
                 region={bodyRegion}
@@ -371,6 +411,7 @@ export default function App() {
                 exerciseCounts={exerciseCounts}
                 showLabels={showLabels}
                 onSelectMuscle={(id) => setSelectedMuscle(id)}
+                onRotate={handleRotate}
               />
 
               {/* Compact recency legend */}
@@ -383,7 +424,7 @@ export default function App() {
                 ))}
               </div>
               <p className="text-center text-[11px] text-slate-500 mt-1">
-                Zoom into Arms, Upper, or Legs for detailed heads &amp; sub-muscles
+                Swipe body to rotate 360° · Tap any muscle or label
               </p>
             </div>
 

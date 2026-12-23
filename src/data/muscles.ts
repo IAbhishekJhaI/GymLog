@@ -35,7 +35,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Front Delts',
     shortName: 'Front Delt',
     subtitle: 'Anterior Deltoid',
-    views: ['front'],
+    views: ['front', 'right', 'left'],
     group: 'Shoulders',
   },
   {
@@ -43,7 +43,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Lateral Delts',
     shortName: 'Lateral Delt',
     subtitle: 'Side / Medial Deltoid',
-    views: ['front', 'back'],
+    views: ['right', 'left', 'front', 'back'],
     group: 'Shoulders',
   },
   {
@@ -51,7 +51,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Rear Delts',
     shortName: 'Rear Delt',
     subtitle: 'Posterior Deltoid',
-    views: ['back'],
+    views: ['back', 'right', 'left'],
     group: 'Shoulders',
   },
 
@@ -61,7 +61,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Biceps Long Head',
     shortName: 'Bicep Long',
     subtitle: 'Outer Peak of Bicep',
-    views: ['front'],
+    views: ['front', 'right', 'left'],
     group: 'Biceps & Forearms',
   },
   {
@@ -77,7 +77,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Brachialis',
     shortName: 'Brachialis',
     subtitle: 'Outer Side Upper Arm (Under Bicep)',
-    views: ['front'],
+    views: ['right', 'left', 'front'],
     group: 'Biceps & Forearms',
   },
   {
@@ -85,7 +85,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Forearms',
     shortName: 'Forearms',
     subtitle: 'Brachioradialis & Wrist Flexors',
-    views: ['front', 'back'],
+    views: ['front', 'right', 'back', 'left'],
     group: 'Biceps & Forearms',
   },
 
@@ -95,7 +95,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Triceps Long Head',
     shortName: 'Tricep Long',
     subtitle: 'Inner Back Arm (Largest Head)',
-    views: ['back'],
+    views: ['back', 'right', 'left'],
     group: 'Triceps',
   },
   {
@@ -103,7 +103,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Triceps Lateral Head',
     shortName: 'Tricep Lat.',
     subtitle: 'Outer Horseshoe of Tricep',
-    views: ['back'],
+    views: ['back', 'right', 'left'],
     group: 'Triceps',
   },
   {
@@ -111,7 +111,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Triceps Medial Head',
     shortName: 'Tricep Med.',
     subtitle: 'Lower Tricep Above Elbow',
-    views: ['back'],
+    views: ['back', 'right', 'left'],
     group: 'Triceps',
   },
 
@@ -179,7 +179,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Obliques',
     shortName: 'Obliques',
     subtitle: 'Side Core & Serratus',
-    views: ['front'],
+    views: ['front', 'right', 'left'],
     group: 'Core',
   },
 
@@ -189,7 +189,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Glutes',
     shortName: 'Glutes',
     subtitle: 'Gluteus Maximus',
-    views: ['back'],
+    views: ['back', 'right', 'left'],
     group: 'Legs',
   },
   {
@@ -197,7 +197,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Side Glutes',
     shortName: 'Side Glutes',
     subtitle: 'Gluteus Medius (Upper/Outer Hip)',
-    views: ['back'],
+    views: ['right', 'left', 'back'],
     group: 'Legs',
   },
   {
@@ -205,7 +205,7 @@ export const MUSCLES: MuscleInfo[] = [
     name: 'Outer Quads',
     shortName: 'Outer Quad',
     subtitle: 'Vastus Lateralis (Quad Sweep)',
-    views: ['front'],
+    views: ['front', 'right', 'left'],
     group: 'Legs',
   },
   {

@@ -36,7 +36,7 @@ export type MuscleId =
   | 'calves_gastroc'
   | 'calves_soleus';
 
-export type BodyView = 'front' | 'back';
+export type BodyView = 'front' | 'right' | 'back' | 'left';
 
 export type BodyRegion = 'full' | 'upper' | 'arms' | 'legs';
 
