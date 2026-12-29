@@ -10,7 +10,9 @@
     "cap:sync": "npm run build && npx cap sync android",
     "cap:open": "npx cap open android",
     "apk": "powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1",
-    "apk:install": "powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1 -Install"
+    "apk:install": "powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1 -Install",
+    "apk:release": "powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1 -Release",
+    "apk:release:install": "powershell -ExecutionPolicy Bypass -File scripts/build-apk.ps1 -Release -Install"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
